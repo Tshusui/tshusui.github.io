@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tshusui — Mysivate Ecosystem</title>
+  <meta name="description" content="Tshusui — Independent developer & creator. Mysivate offline-first applications and audio projects." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #08080a;
+      --surface: #0f0f12;
+      --surface-hover: #15151a;
+      --border: #1e1e24;
+      --border-hover: #3a3a46;
+      --text-main: #ededf0;
+      --text-muted: #848494;
+      --text-dim: #52525e;
+      --accent: #ffffff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: #ffffff;
+      color: #08080a;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 4rem 1.25rem 3rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    /* Header */
+    header {
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2.5rem;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 1.25rem;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #d4d4dc;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 6vw, 2.9rem);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: var(--accent);
+      line-height: 1.1;
+      margin-bottom: 0.85rem;
+    }
+
+    .bio {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      max-width: 540px;
+      font-weight: 400;
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 2.75rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .section-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    /* Project List */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+    }
+
+    .card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.05rem 1.2rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-decoration: none;
+      color: inherit;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
+    .card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .card-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--accent);
+    }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .card-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .arrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      transition: transform 0.2s ease, color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .card:hover .arrow {
+      color: var(--accent);
+      transform: translate(2px, -2px);
+    }
+
+    /* Static / WIP Card */
+    .card.is-wip {
+      cursor: default;
+      opacity: 0.88;
+    }
+
+    .card.is-wip:hover {
+      transform: none;
+      background-color: var(--surface);
+      border-color: var(--border);
+    }
+
+    /* Links & Footer */
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.6rem 1rem;
+      background-color: transparent;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .link-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--surface);
+    }
+
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 2.5rem 1rem 2rem;
+      }
+
+      .card {
+        padding: 0.95rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- HEADER -->
+    <header>
+      <div class="meta-row">
+        <span>MYSIVATE // ARCHIVE</span>
+        <span class="status">
+          <span class="status-dot"></span>
+          OFFLINE-FIRST
+        </span>
+      </div>
+      <h1>Tshusui</h1>
+      <p class="bio">
+        Xây dựng hệ sinh thái ứng dụng offline tối giản, âm thanh độ phân giải cao và các dự án sáng tác độc lập. Không quảng cáo, không theo dõi.
+      </p>
+    </header>
+
+    <!-- MYSIVATE ECOSYSTEM -->
+    <section>
+      <div class="section-header">
+        <h2 class="section-title">Mysivate Ecosystem</h2>
+        <span class="section-count">05 APPS</span>
+      </div>
+
+      <div class="grid">
+        <!-- Thay đường dẫn href bằng link repo hoặc link tải thực tế của từng app -->
+        <a class="card" href="https://github.com/Tshusui" target="_blank" rel="noopener noreferrer">
+          <div class="card-info">
+            <div class="card-top">
+              <span class="card-name">tsusilent</span>
+              <span class="tag">AUDIO</span>
+              <span class="tag">ANDROID / WIN</span>
+            </div>
+            <p class="card-desc">Trình phát nhạc Hi-Res offline hỗ trợ Bit-Perfect USB DAC và 10-band PEQ.</p>
+          </div>
+          <span class="arrow">↗</span>
+        </a>
+
+        <a class="card" href="https://github.com/Tshusui" target="_blank" rel="noopener noreferrer">
+          <div class="card-info">
+            <div class="card-top">
+              <span class="card-name">tsuAstra</span>
+              <span class="tag">CAMERA</span>
+              <span class="tag">ASTRO</span>
+            </div>
+            <p class="card-desc">Ứng dụng nhiếp ảnh thiên văn, phơi sáng và xử lý xếp chồng ảnh RAW.</p>
+          </div>
+          <span class="arrow">↗</span>
+        </a>
+
+        <a class="card" href="https://github.com/Tshusui" target="_blank" rel="noopener noreferrer">
+          <div class="card-info">
+            <div class="card-top">
+              <span class="card-name">tsuspek</span>
+              <span class="tag">UTILITY</span>
+              <span class="tag">SPECTRUM</span>
+            </div>
+            <p class="card-desc">Công cụ phân tích quang phổ âm thanh (spectrogram) kiểm tra chất lượng file lossless.</p>
+          </div>
+          <span class="arrow">↗</span>
+        </a>
+
+        <a class="card" href="https://github.com/Tshusui" target="_blank" rel="noopener noreferrer">
+          <div class="card-info">
+            <div class="card-top">
+              <span class="card-name">tsuvio</span>
+              <span class="tag">MEDIA</span>
+              <span class="tag">OFFLINE</span>
+            </div>
+            <p class="card-desc">Trình phát video nội bộ gọn nhẹ, tập trung vào tốc độ và hiển thị sạch.</p>
+          </div>
+          <span class="arrow">↗</span>
+        </a>
+
+        <a class="card" href="https://github.com/Tshusui" target="_blank" rel="noopener noreferrer">
+          <div class="card-info">
+            <div class="card-top">
+              <span class="card-name">tsuslenC</span>
+              <span class="tag">PRODUCTIVITY</span>
+            </div>
+            <p class="card-desc">Lịch cá nhân hoạt động hoàn toàn ngoại tuyến với icon động và tùy biến font.</p>
+          </div>
+          <span class="arrow">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- CREATIVE / AUDIO -->
+    <section>
+      <div class="section-header">
+        <h2 class="section-title">Sound & Writing</h2>
+        <span class="section-count">ARCHIVE</span>
+      </div>
+
+      <div class="grid">
+        <div class="card is-wip">
+          <div class="card-info">
+            <div class="card-top">
+              <span class="card-name">Tshusui the ALBUM</span>
+              <span class="tag">IN PROGRESS</span>
+            </div>
+            <p class="card-desc">Dự án album đầu tay và lưu trữ lời bài hát tự sáng tác.</p>
+          </div>
+          <span class="arrow">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOCIAL LINKS -->
+    <section>
+      <div class="section-header">
+        <h2 class="section-title">Connect</h2>
+      </div>
+
+      <div class="links">
+        <a class="link-btn" href="https://github.com/Tshusui" target="_blank" rel="noopener noreferrer">
+          GitHub <span>↗</span>
+        </a>
+        <a class="link-btn" href="https://instagram.com/tshusui_" target="_blank" rel="noopener noreferrer">
+          Instagram <span>↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <span>© 2026 TSHUSUI</span>
+      <span>BUILT STATIC // ZERO TRACKING</span>
+    </footer>
+  </main>
+</body>
+</html>
