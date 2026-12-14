@@ -1,6 +1,119 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+  <!-- Basic & Technical SEO -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>tsusuicide & Mysivate — Offline Hi-Res Audio Player & Minimalist Android Apps by Tshusui</title>
+<meta name="description" content="tsusuicide là trình phát nhạc Hi-Res Android 100% ngoại tuyến dùng lõi C++17 Mysivate Engine v5: phát Native DVD-Audio (.ISO/.MLP), DSD64–512, WavPack 32-bit/384kHz, USB DAC Exclusive (usbdevfs), ABX Mastering & đo DR14 NEON." />
+<meta name="keywords" content="tsusuicide, Mysivate, Tshusui, offline hi-res audio player Android, DVD-Audio ISO player Android, USB DAC exclusive usbdevfs, WavPack 384kHz Android, DSD512 Android player, ABX mastering Android, DR14 meter NEON, no internet music player" />
+<meta name="author" content="Tshusui" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<meta name="theme-color" content="#0A0B0F" />
+<link rel="canonical" href="https://tshusui.github.io/" />
+
+<!-- Open Graph (Facebook, Discord, Telegram, Reddit) -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Mysivate by Tshusui" />
+<meta property="og:url" content="https://tshusui.github.io/" />
+<meta property="og:locale" content="vi_VN" />
+<meta property="og:locale:alternate" content="en_US" />
+<meta property="og:title" content="tsusuicide — Offline Hi-Res Audio Player & Mysivate Ecosystem" />
+<meta property="og:description" content="Lõi phát thuần C++17 (0% Media3, 0% FFmpeg, không quyền INTERNET): Native DVD-Audio .ISO/.MLP, DSD64–512, WavPack 32b/384kHz, USB Exclusive UAC2, ABX Arena & tsu-NEON DR14." />
+<meta property="og:image" content="https://tshusui.github.io/assets/og-preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="tsusuicide Hi-Res Audio Player & Mysivate Ecosystem by Tshusui" />
+
+<!-- Twitter / X Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="tsusuicide — Offline Hi-Res Audio Player (Mysivate by Tshusui)" />
+<meta name="twitter:description" content="Clean-room C++17 Android audiophile player: DVD-Audio .ISO/.MLP, DSD64–512, WavPack 32-bit/384kHz, USB Exclusive usbdevfs, ABX Arena & NEON DR14. 100% Offline." />
+<meta name="twitter:image" content="https://tshusui.github.io/assets/og-preview.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://tshusui.github.io/#author",
+      "name": "Tshusui",
+      "url": "https://tshusui.github.io/",
+      "sameAs": [
+        "https://github.com/tshusui",
+        "https://www.instagram.com/tshusui_/"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://tshusui.github.io/#website",
+      "url": "https://tshusui.github.io/",
+      "name": "Mysivate by Tshusui",
+      "description": "Hệ sinh thái ứng dụng Android tối giản, 100% ngoại tuyến (tsusuicide, tsuspek, tsuvio, tsuslenC, tsurose, tsuAstra).",
+      "publisher": {
+        "@id": "https://tshusui.github.io/#author"
+      },
+      "inLanguage": ["vi", "en"]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://tshusui.github.io/#tsusuicide",
+      "name": "tsusuicide",
+      "alternateName": "tsusuicide Hi-Res Offline Audio Player",
+      "description": "Trình phát nhạc Hi-Res Android 100% ngoại tuyến (không khai báo quyền INTERNET) xây dựng trên lõi Clean-Room C++17 Mysivate Engine v5, hỗ trợ Native DVD-Audio (.ISO/.AOB/.MLP), DSD64–512, WavPack 32-bit/384kHz, USB Exclusive UAC 1.0/2.0 qua Linux usbdevfs, ABX Mastering Arena và máy đo TT DR14 tăng tốc ARMv8 NEON.",
+      "url": "https://tshusui.github.io/",
+      "downloadUrl": "https://github.com/tshusui",
+      "applicationCategory": "MultimediaApplication",
+      "applicationSubCategory": "AudioPlayer",
+      "operatingSystem": "Android 8.0+",
+      "softwareVersion": "5.0.16",
+      "dateModified": "2026-12-14",
+      "inLanguage": ["vi", "en"],
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@id": "https://tshusui.github.io/#author"
+      },
+      "publisher": {
+        "@id": "https://tshusui.github.io/#author"
+      },
+      "image": "https://tshusui.github.io/assets/og-preview.png",
+      "screenshot": "https://tshusui.github.io/assets/og-preview.png",
+      "permissions": "No INTERNET permission (100% Offline); optional Storage/SAF and USB Host (usbdevfs)",
+      "featureList": [
+        "Clean-Room C++17 Mysivate Engine v5 (0% Media3, 0% ExoPlayer, 0% FFmpeg)",
+        "Native DVD-Audio (.ISO UDF 1.02/ISO-9660, .AOB, Meridian .MLP 5.1/2.0 bit-exact) via zero-mmap PagedFdReader",
+        "21+ audio formats including DSD64-512, WavPack 32-bit/384kHz, FLAC, ALAC, APE, TTA1, Shorten, MKA, and CUE",
+        "Direct USB DAC Exclusive Driver (UAC 1.0/2.0 via Linux usbdevfs) with hardware Async Feedback telemetry",
+        "Dual-stage Pre-Gain & Pre-Wire Hearing Safety Auto-Kill (<150ms DC and static burst protection)",
+        "Offline ABX Mastering Arena & Phase Null (A-B) with two-stage alignment and EBU R128 LUFS matching",
+        "ARMv8 NEON-accelerated TT DR14 Meter (tsu-NEON) with 4x oversampled True Peak",
+        "64-bit FP64 DSP pipeline: 10-band PEQ, UPOLS FIR Convolver, HDCD, Auto De-Emphasis, and Drasula Spatial",
+        "12 Home Screen Widgets (6 Classic + 6 Liquid Glass) and 100% offline .tsubak backup"
+      ]
+    },
+    {
+      "@type": "ItemList",
+      "@id": "https://tshusui.github.io/#mysivate-ecosystem",
+      "name": "Mysivate Ecosystem by Tshusui",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "tsusuicide — Offline Hi-Res Audio Player" },
+        { "@type": "ListItem", "position": 2, "name": "tsuspek — Acoustic Spectrum Analyzer" },
+        { "@type": "ListItem", "position": 3, "name": "tsuvio — Offline Media Utility" },
+        { "@type": "ListItem", "position": 4, "name": "tsuslenC — Offline DR14 Meter" },
+        { "@type": "ListItem", "position": 5, "name": "tsurose — Minimalist Offline-First Browser" },
+        { "@type": "ListItem", "position": 6, "name": "tsuAstra — Astrophotography & Manual Camera" }
+      ]
+    }
+  ]
+}
+  </script>
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tshusui/Mysivate Ecosystem</title>
