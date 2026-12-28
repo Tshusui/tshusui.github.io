@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+  <title>tsusuicide Web — Crystal Glass Audio Player</title>
+  <meta name="theme-color" content="#0a0c10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <div id="dropHighlight" class="drop-highlight">Thả file nhạc (FLAC / WAV / MP3 / M4A / OGG / LRC) vào đây</div>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-wrap">
+        <img src="./icons/icon.svg" alt="tsusuicide" class="brand-logo" />
+        <div>
+          <div class="brand-title">tsusuicide</div>
+          <div id="headerSub" class="brand-sub">Web PWA • 0 bài cục bộ</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnInstallPwa" class="btn sm primary" style="display:none">Cài PWA</button>
+        <button id="btnOpenFolder" class="btn sm">📁 Thư mục</button>
+        <button id="btnOpenFiles" class="btn sm primary">+ File nhạc</button>
+        <input id="fileInput" type="file" multiple accept="audio/*,.flac,.wav,.mp3,.m4a,.ogg,.opus,.lrc" hidden />
+      </div>
+    </header>
+
+    <main class="pages-viewport">
+      <!-- TAB 0: LIBRARY -->
+      <section id="page-library" class="page active">
+        <div class="glass-card">
+          <div class="import-bar">
+            <input id="librarySearch" class="search-input" placeholder="Tìm bài hát, nghệ sĩ, album..." style="flex:1;min-width:180px" />
+            <button id="btnShuffleAll" class="btn sm">🔀 Phát ngẫu nhiên</button>
+            <button id="btnClearLibrary" class="btn sm danger">Xóa list</button>
+          </div>
+        </div>
+
+        <div id="libraryEmpty" class="glass-card" style="text-align:center;padding:34px 18px">
+          <div style="font-size:32px;margin-bottom:8px">🎧</div>
+          <div style="font-weight:800;font-size:15px;margin-bottom:6px">Kéo thả nhạc vào đây hoặc bấm "Thư mục" / "+ File nhạc"</div>
+          <div class="muted">100% xử lý cục bộ trên trình duyệt — không tải file của bạn lên bất kỳ máy chủ nào. Hỗ trợ đọc bìa & thẻ FLAC, MP3, WAV, M4A, OGG cùng file lời .LRC đi kèm.</div>
+        </div>
+
+        <div id="trackList" class="track-list"></div>
+      </section>
+
+      <!-- TAB 1: LIVE RADIO (100% SYNCED WITH ANDROID ntfy.sh) -->
+      <section id="page-radio" class="page">
+        <!-- Disconnected view -->
+        <div id="radioIdleBox" class="list-compact">
+          <div class="glass-card highlighted">
+            <div class="row-between" style="margin-bottom:10px">
+              <div style="font-weight:800">📡 Đài cố định của bạn</div>
+              <button id="btnRegenSlug" class="btn sm">↻ Đổi mã</button>
+            </div>
+            <div id="myRadioLinkText" class="radio-url-box" style="margin-bottom:10px"></div>
+            <div class="row-between">
+              <button id="btnHostRadio" class="btn primary" style="flex:1">Mở đài ngay</button>
+              <button id="btnCopyRadio" class="btn">Copy link</button>
+              <button id="btnCopyCode" class="btn">Copy mã</button>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div style="font-weight:800;margin-bottom:10px">🔗 Vào đài từ Android / Web</div>
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+              <input id="joinSlugInput" class="text-input" placeholder="Dán link hoặc mã tsu-xxxxx..." />
+              <button id="btnPasteSlug" class="btn">Dán</button>
+            </div>
+            <button id="btnJoinRadio" class="btn primary" style="width:100%">Vào đài & Đồng bộ</button>
+          </div>
+        </div>
+
+        <!-- Connected view -->
+        <div id="radioLiveBox" class="list-compact" style="display:none">
+          <div class="glass-card highlighted">
+            <div class="row-between" style="margin-bottom:8px">
+              <div><span class="status-dot"></span><strong id="radioRoleLabel">ON AIR</strong></div>
+              <span id="radioPeersBadge" class="badge">1 người</span>
+            </div>
+            <div id="activeRadioLinkText" class="radio-url-box" style="margin-bottom:10px"></div>
+            <div class="row-between">
+              <button id="btnCopyActiveLink" class="btn sm" style="flex:1">Copy Link Web</button>
+              <button id="btnCopyActiveCode" class="btn sm" style="flex:1">Copy Mã cho Android</button>
+              <button id="btnStopRadio" class="btn sm danger">Tắt / Rời</button>
+            </div>
+          </div>
+
+          <!-- Listener Remote Sync Card -->
+          <div id="remoteSyncCard" class="glass-card" style="display:none">
+            <div class="row-between" style="margin-bottom:6px">
+              <div style="min-width:0;flex:1">
+                <div id="remoteTrackTitle" style="font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Đang chờ chủ đài bật nhạc...</div>
+                <div id="remoteTrackMeta" class="muted"></div>
+              </div>
+              <span id="remoteSourceBadge" class="badge">OFFLINE</span>
+            </div>
+
+            <div id="ytEmbedBox" class="yt-embed-box" style="margin:8px 0">
+              <div id="ytPlayerMount"></div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin:10px 0">
+              <button id="btnSyncNow" class="btn primary" style="flex:1">🔄 Đồng bộ ngay</button>
+              <button id="btnOffsetMinus" class="btn sm">-0.5s</button>
+              <span id="offsetDisplay" class="badge" style="display:inline-flex;align-items:center">0.0s</span>
+              <button id="btnOffsetPlus" class="btn sm">+0.5s</button>
+            </div>
+
+            <div class="row-between">
+              <span class="muted">Tự động bám nhịp theo đài (Auto-Follow)</span>
+              <label class="switch">
+                <input id="chkAutoFollow" type="checkbox" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Pass the Aux -->
+          <div class="glass-card">
+            <div class="row-between" style="margin-bottom:8px">
+              <strong id="auxTitle">🎶 Pass the Aux (0)</strong>
+              <button id="btnAddCurrentAux" class="btn sm">+ Thả bài đang mở</button>
+            </div>
+            <div id="auxList" class="list-compact"></div>
+          </div>
+
+          <!-- Notes & PEQ Sharing -->
+          <div class="glass-card">
+            <div class="row-between" style="margin-bottom:8px">
+              <strong>💬 Ghi chú mốc giây & PEQ</strong>
+              <button id="btnSharePeq" class="btn sm primary">Gửi thẻ PEQ</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+              <input id="noteInput" class="text-input" maxlength="140" placeholder="Thả 1 dòng ghi chú ngay đoạn cao trào..." />
+              <button id="btnSendNote" class="btn primary">Gửi</button>
+            </div>
+            <div id="sharedPeqList" class="list-compact" style="margin-bottom:8px"></div>
+            <div id="notesList" class="list-compact"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PEQ 10-BAND -->
+      <section id="page-peq" class="page">
+        <div class="glass-card">
+          <div class="row-between" style="margin-bottom:10px">
+            <div>
+              <div style="font-weight:800">10-Band Parametric EQ</div>
+              <div id="peqProfileLabel" class="muted">Flat Reference</div>
+            </div>
+            <label class="switch">
+              <input id="chkPeqEnabled" type="checkbox" checked />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+          <canvas id="peqCanvas" class="peq-canvas"></canvas>
+          <div class="slider-row" style="margin-top:10px">
+            <div class="slider-head"><span>Negative Preamp (Anti-Clipping)</span><span id="preampVal" style="color:var(--primary)">0.0 dB</span></div>
+            <input id="preampSlider" type="range" min="-24" max="0" step="0.5" value="0" />
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="row-between" style="margin-bottom:8px">
+            <strong>Filter Bands (10/10)</strong>
+            <div style="display:flex;gap:6px">
+              <button id="btnResetPeq" class="btn sm">Flat</button>
+              <button id="btnImportApo" class="btn sm">Import APO</button>
+              <button id="btnExportApo" class="btn sm">Export APO</button>
+              <input id="apoFileInput" type="file" accept=".txt,text/plain" hidden />
+            </div>
+          </div>
+          <div id="peqBandsGrid" class="peq-grid-5x2"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="row-between" style="margin-bottom:10px">
+            <strong id="bandEditorTitle">Band 1 Parameters</strong>
+            <label class="switch">
+              <input id="chkBandEnabled" type="checkbox" checked />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+          <div class="seg-row" style="margin-bottom:10px">
+            <button class="seg-btn" data-ftype="LS">Low-Shelf (LS)</button>
+            <button class="seg-btn" data-ftype="PK">Peak (PK)</button>
+            <button class="seg-btn" data-ftype="HS">High-Shelf (HS)</button>
+          </div>
+          <div class="list-compact">
+            <div class="slider-row">
+              <div class="slider-head"><span>Frequency</span><span id="bandFreqVal">80 Hz</span></div>
+              <input id="bandFreqSlider" type="range" min="0" max="1000" step="1" value="200" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Gain</span><span id="bandGainVal">0.0 dB</span></div>
+              <input id="bandGainSlider" type="range" min="-15" max="15" step="0.1" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Q Factor</span><span id="bandQVal">0.71</span></div>
+              <input id="bandQSlider" type="range" min="0.1" max="10" step="0.05" value="0.71" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: VISUALIZER -->
+      <section id="page-visualizer" class="page">
+        <div class="glass-card">
+          <div class="row-between" style="margin-bottom:10px">
+            <strong>Realtime Audio Visualizers</strong>
+            <span id="visSrBadge" class="badge">48.0 kHz</span>
+          </div>
+          <div class="seg-row" style="margin-bottom:12px">
+            <button class="seg-btn active" data-vis="spectrum">Spectrum 48-Band</button>
+            <button class="seg-btn" data-vis="vu">Dual VU Meter</button>
+            <button class="seg-btn" data-vis="spectro">Spectrogram</button>
+          </div>
+          <canvas id="visCanvas" class="vis-canvas"></canvas>
+        </div>
+      </section>
+
+      <!-- TAB 4: SETTINGS -->
+      <section id="page-settings" class="page">
+        <div class="glass-card list-compact">
+          <strong style="margin-bottom:4px">Giao diện (Crystal Glass 360°)</strong>
+          <div class="seg-row">
+            <button class="seg-btn" data-theme="dark">Dark Mode</button>
+            <button class="seg-btn" data-theme="light">Light Mode</button>
+          </div>
+          <div class="row-between">
+            <span>Crystal Glass (viền đều 360°)</span>
+            <label class="switch"><input id="chkCrystalGlass" type="checkbox" checked /><span class="switch-track"></span></label>
+          </div>
+          <div class="row-between">
+            <span>Dynamic Album Art Theme</span>
+            <label class="switch"><input id="chkDynamicColor" type="checkbox" checked /><span class="switch-track"></span></label>
+          </div>
+          <div class="seg-row" id="intensityRow">
+            <button class="seg-btn" data-intensity="natural">Natural</button>
+            <button class="seg-btn" data-intensity="soft">Soft</button>
+            <button class="seg-btn" data-intensity="bright">Bright</button>
+            <button class="seg-btn" data-intensity="bold">Bold</button>
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Xoay vòng màu (Hue Shift)</span><span id="hueVal">0°</span></div>
+            <input id="hueSlider" type="range" min="-180" max="180" step="1" value="0" />
+          </div>
+        </div>
+
+        <div class="glass-card list-compact">
+          <strong>Hồ sơ & Máy chủ Đài</strong>
+          <label class="muted">Tên hiển thị khi nghe chung đài</label>
+          <input id="profileNameInput" class="text-input" placeholder="Tshusui" />
+          <label class="muted">Relay URL (mặc định https://ntfy.sh đồng bộ trực tiếp với Android)</label>
+          <input id="relayUrlInput" class="text-input" value="https://ntfy.sh" />
+          <button id="btnSaveSettings" class="btn primary">Lưu cấu hình</button>
+        </div>
+
+        <div class="glass-card">
+          <div style="font-weight:800;margin-bottom:4px">tsusuicide Web PWA v1.0</div>
+          <div class="muted">Hệ sinh thái Mysivate by Tshusui • Bước 1 (HTML/CSS/JS thuần, 0 server, đồng bộ Live Radio ntfy.sh với Android v5.2.0). Sẵn sàng cắm lõi C++17 WebAssembly (Bước 2).</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- FLOATING BOTTOM DOCK -->
+  <div class="bottom-dock">
+    <div id="miniPlayer" class="mini-player" style="display:none">
+      <div id="miniArt" class="track-art">♪</div>
+      <div class="track-meta">
+        <div id="miniTitle" class="track-title">Chưa phát bài nào</div>
+        <div id="miniSub" class="track-sub">tsusuicide Web</div>
+      </div>
+      <button id="miniPrev" class="btn icon-only" title="Bài trước">⏮</button>
+      <button id="miniPlay" class="btn icon-only primary" title="Phát/Dừng">▶</button>
+      <button id="miniNext" class="btn icon-only" title="Bài tiếp">⏭</button>
+    </div>
+
+    <nav class="tab-bar" id="tabBar">
+      <div id="tabPill" class="tab-pill"></div>
+      <button class="tab-btn active" data-tab="0"><span class="tab-ico">🎵</span><span>Thư viện</span></button>
+      <button class="tab-btn" data-tab="1"><span class="tab-ico">📡</span><span>Đài 1 link</span></button>
+      <button class="tab-btn" data-tab="2"><span class="tab-ico">🎚️</span><span>PEQ</span></button>
+      <button class="tab-btn" data-tab="3"><span class="tab-ico">📊</span><span>Phổ</span></button>
+      <button class="tab-btn" data-tab="4"><span class="tab-ico">⚙️</span><span>Cài đặt</span></button>
+    </nav>
+  </div>
+
+  <!-- FULL SCREEN NOW PLAYING -->
+  <div id="npOverlay" class="np-overlay">
+    <div class="row-between">
+      <button id="npCollapse" class="btn icon-only">⌄</button>
+      <div style="text-align:center;min-width:0;flex:1;padding:0 10px">
+        <div class="muted" style="font-size:10px;letter-spacing:0.12em">NOW PLAYING</div>
+        <div id="npAlbum" style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">tsusuicide</div>
+      </div>
+      <button id="npOpenPeq" class="btn icon-only" title="Mở PEQ">🎚️</button>
+    </div>
+
+    <div class="np-art-wrap">
+      <div id="npArt" class="np-art">♪</div>
+    </div>
+
+    <div id="npLyricsPill" class="np-lyrics-pill">Không có lời đồng bộ (.lrc)</div>
+
+    <div style="margin:6px 0">
+      <div id="npTitle" style="font-size:21px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Chưa chọn bài</div>
+      <div id="npArtist" class="muted" style="font-size:14px;margin-top:2px">—</div>
+    </div>
+
+    <div>
+      <input id="npSeek" type="range" min="0" max="1000" value="0" />
+      <div class="row-between muted" style="font-variant-numeric:tabular-nums">
+        <span id="npElapsed">0:00</span>
+        <span id="npTotal">0:00</span>
+      </div>
+    </div>
+
+    <div class="np-transport">
+      <button id="npShuffle" class="btn icon-only" title="Ngẫu nhiên">🔀</button>
+      <button id="npPrev" class="btn icon-only">⏮</button>
+      <button id="npPlay" class="btn circle-lg primary">▶</button>
+      <button id="npNext" class="btn icon-only">⏭</button>
+      <button id="npRepeat" class="btn icon-only" title="Lặp lại">🔁</button>
+    </div>
+
+    <div class="np-vol-bar">
+      <button id="volMinus" class="btn sm">−</button>
+      <input id="volSlider" type="range" min="0" max="100" value="85" style="flex:1" />
+      <button id="volPlus" class="btn sm">+</button>
+      <span id="volPct" class="muted" style="min-width:34px;text-align:right">85%</span>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
