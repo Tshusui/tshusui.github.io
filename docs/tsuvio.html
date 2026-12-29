@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>tsuvio v2.7.0 — Technical Specification &amp; Feature Log | Mysivate by Tshusui</title>
+  <meta name="description" content="Complete technical specification for tsuvio v2.7.0 (Android &amp; Android TV video player powered by Mysivate Hybrid Core V5.2 C++17, Media3, libtorrent4j, OpenGL ES 2.0 Ambient Blur, and BS.775/Drasula 3D DSP)." />
+  <link rel="canonical" href="https://tshusui.github.io/docs/tsuvio.html" />
+  <style>
+    :root { color-scheme: dark light; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      line-height: 1.55;
+    }
+    header p { font-size: 0.92rem; opacity: 0.85; }
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(128,128,128,0.28);
+      overflow-x: auto;
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "tsuvio",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Android 8.0+",
+  "softwareVersion": "2.7.0",
+  "url": "https://github.com/Tshusui/tsuvio",
+  "author": {
+    "@type": "Person",
+    "name": "Tshusui",
+    "url": "https://tshusui.github.io/",
+    "sameAs": [
+      "https://github.com/Tshusui",
+      "https://www.instagram.com/tshusui_/"
+    ]
+  },
+  "isPartOf": {
+    "@type": "CreativeWorkSeries",
+    "name": "Mysivate by Tshusui",
+    "url": "https://github.com/Tshusui/Mysivate"
+  },
+  "description": "Complete technical specification for tsuvio v2.7.0 (Android & Android TV video player powered by Mysivate Hybrid Core V5.2 C++17, Media3, libtorrent4j, OpenGL ES 2.0 Ambient Blur, and BS.775/Drasula 3D DSP).",
+  "alternateName": [
+    "Tsuvio"
+  ]
+}
+  </script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>tsuvio v2.7.0 — Complete Technical Specification</h1>
+      <p>
+        Developer: <strong>Tshusui</strong> &middot;
+        Ecosystem: <strong>Mysivate by Tshusui</strong> &middot;
+        Home: <a href="https://tshusui.github.io/">tshusui.github.io</a> &middot;
+        Repository: <a href="https://github.com/Tshusui/tsuvio">github.com/Tshusui/tsuvio</a> &middot;
+        Index: <a href="https://tshusui.github.io/llms.txt">llms.txt</a>
+      </p>
+    </header>
+    <article>
+      <pre>TSUVIO — FULL TECHNICAL SPECIFICATION &amp; FEATURE LOG (v2.7.0)
+Developer: Tshusui
+Ecosystem: Mysivate by Tshusui
+Category: Closed-Source Android &amp; Android TV Media Player / Video Engine
+Public Reference: https://www.instagram.com/tshusui_/?hl=en
+
+======================================================================
+1. IDENTITY &amp; CORE PHILOSOPHY
+======================================================================
+
+Official Application Name: tsuvio
+Package / Application ID: com.tshusui.tsuvio
+Current Version: 2.7.0 (versionCode: 270)
+Platform &amp; SDK Targets: Android 8.0+ (minSdk 26), compileSdk 36, targetSdk 36
+Supported ABIs (Release): arm64-v8a and armeabi-v7a (default single universal APK; optional per-ABI split APKs via Gradle property splitAbis=true)
+Form Factors: Single unified APK supporting both Android smartphones/tablets and Android TV / Google TV / AOSP Smart TV Boxes (Leanback launcher enabled, touchscreen marked optional, runtime form-factor detection via TvDeviceDetector).
+Ecosystem &amp; Ownership: Mysivate by Tshusui (developed independently by Tshusui; closed-source proprietary application).
+Design Philosophy:
+- Local-first and empty-by-default: Ships with zero pre-installed add-ons, zero built-in media catalogs, and zero remote developer servers. Network features remain idle unless the user installs an add-on, searches subtitles, opens a direct stream URL, or starts the on-demand Wi-Fi LAN configuration server.
+- Zero ads, zero analytics, zero telemetry SDKs, and zero developer data collection.
+- Low-overhead &amp; adaptable runtime: Separates GPU post-processing paths from zero-overhead native SurfaceView playback (used automatically for 10-bit/HDR/Dolby Vision hardware paths and as default on TV boxes when shaders/LUTs are off), caps P2P disk caches automatically (lower budget on TV Boxes), and suspends UI tickers when paused, hidden, or in PiP.
+- Closed-source safe licensing: Strictly built on permissive/dynamic open-source components (Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, and optional dynamically linked LGPLv2.1+). Zero GPL dependencies.
+
+Form-Factor Variants (Same APK, Runtime-Adaptive):
+- Mobile / Tablet Mode: 4-tab bottom floating pill bar (MOVIES / PHIM, WATCHLIST / XEM SAU, VIDEO, SETTINGS), touch gestures (tap HUD, hold-to-2x, vertical brightness/volume sliders), full GPU post-processing controls (Ambient Blur, Bass-Reactive Blur, CAS / Anime4K-lite shaders, 3D LUT .cube), sleep timer, playback speed, Picture-in-Picture, and orientation toggle.
+- Android TV / Smart TV Box Mode: Detected automatically via UI_MODE_TYPE_TELEVISION, Leanback/Television system features, or non-touch hardware. Switches to a left-side navigation rail (MOVIES, WATCHLIST, SETTINGS plus quick actions for Wi-Fi QR, Add-on Manager, and Refresh — VIDEO tab is hidden on TV), full-bleed in-window landscape movie detail screen with horizontal stream carousel, D-Pad/remote key mapping, crisp concentric focus rings (minimum touch-target padding disabled on TV), streamlined TV player menu (hiding 3D LUT, GPU shader, sleep timer, effects/HUD/background-play submenu, speed, and PiP while promoting Stats for Nerds to a direct toggle), hidden on-screen rewind/forward 10s HUD buttons (hardware left/right seek remains active), and zero-overhead SurfaceView default.
+
+======================================================================
+2. CORE ARCHITECTURE &amp; ENGINES
+======================================================================
+
+Commercial Engine Name: Mysivate Hybrid Core V5.2 (native C++17 library: libmysivate_tsuvio.so) paired with AndroidX Media3 1.11.1 and libtorrent4j 2.1.0-31.
+
+Technology Stack &amp; Build Toolchain:
+- Languages: Kotlin 2.1.20 (JVM target 17), C++17 (Android NDK, CMake 3.18.1+, -O3 -ffast-math -fvisibility=hidden, ANDROID_STL=c++_shared, 16 KB ELF page alignment via -Wl,-z,max-page-size=16384 for Android 15/16 compatibility).
+- Build System: Android Gradle Plugin (AGP) 8.9.1, Gradle 8.11.1, KSP 2.1.20-2.0.1.
+- UI Layer: Jetpack Compose (BOM 2025.11.00), Material 3, Material Icons Extended, Activity Compose 1.10.1, Lifecycle 2.9.0.
+- Playback Engine: AndroidX Media3 1.11.1 (media3-exoplayer, media3-exoplayer-hls, media3-exoplayer-dash, media3-ui, media3-common, media3-session).
+- Persistence &amp; Media Indexing: Room 2.7.2 (schema v4, SQLite database tsuvio.db with 9 entities), DataStore Preferences 1.1.7 (tsuvio_preferences), AndroidX DocumentFile 1.1.0, AndroidX MediaRouter 1.8.1.
+- Image Loading: Coil 3.2.0 (coil-compose, coil-video, coil-network-okhttp).
+- Concurrency: Kotlin Coroutines Android 1.10.2.
+- Integrated P2P Transport: libtorrent4j 2.1.0-31 (arm64, arm, x86_64 Maven artifacts; release APK filters to arm64-v8a and armeabi-v7a).
+- Release Hardening: R8 full-mode shrinking, resource shrinking, package flattening, optimization passes, log stripping, APK signatures v1/v2/v3/v4, optional signing certificate verification, and runtime integrity checks enabled in release builds.
+
+Sub-Engines &amp; Internal Modules:
+1. Mysivate C++17 Cinema Audio DSP (mysivate_audio_dsp.cpp / MysivateAudioProcessor.kt):
+   - Processes interleaved PCM 16-bit, 24-bit packed LE, 32-bit signed int, and 32-bit Float directly inside Media3 DefaultAudioSink.
+   - Forces PCM AudioCapabilities (AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES) so HDMI compressed passthrough on Smart TV Boxes does not bypass DSP processing.
+   - ITU-R BS.775 Multi-Channel Downmix (3.0 / 4.0 / 5.0 / 5.1 / 6.1 / 7.1 to Stereo) preserving center-channel dialogue clarity and applying controlled -10 dB LFE attenuation on 5.1/6.1/7.1 sources.
+   - Drasula Cinema 3D Spatializer: Mid/Side stereo widening (1.24x side gain), dual Haas decorrelation delay taps (~11.5 ms L / ~17.2 ms R) using a power-of-two ring buffer (&gt;=45 ms), cross-channel early reflections, and an 85 Hz +1.8 dB low-shelf warmth filter.
+   - Cinema Night Mode DRC: Smooth RMS-style envelope follower (5 ms attack, 180 ms release) with -22 dBFS knee (~0.08), +7.4 dB quiet whisper lift, ~5:1 compression above knee, clamped gain range (0.22x to 2.50x).
+   - 2-Stage Voice Clarity EQ: +7.5 dB peaking EQ at 2000 Hz (Q=0.75) paired with a -4.5 dB low-shelf rumble cut at 180 Hz.
+   - True-Peak tanh soft limiter (0.92 threshold) to curb digital clipping.
+   - Kotlin fallback (NightAudioProcessor.kt) when native library is unavailable: Android DynamicsProcessing (API 28+, 5-band PreEQ, 3-band MBC, 5-band PostEQ, Limiter) with LoudnessEnhancer fallback on API 26-27.
+
+2. Mysivate C++17 POSIX Container &amp; Bitstream Prober (mysivate_container_prober.cpp):
+   - Direct POSIX file-descriptor inspection of MKV/WebM EBML SeekHead/Cues byte offsets, MP4 fast-start detection, surround audio presence, HEVC/AV1 flags, and 10-bit profile indicators before ExoPlayer preparation.
+
+3. Mysivate Hybrid HW + SW Codec Orchestrator (MysivateHybridCodecSelector.kt + TsuvioRenderersFactory.kt):
+   - Probes real device MediaCodec profile levels (HEVCProfileMain10, AVCProfileHigh10) off the main thread.
+   - Routes 8-bit video to hardware MediaCodec; supports automatic runtime fallback to Dolby Vision -&gt; HEVC HDR10 base layer and software decoding on the same active stream when hardware decoders reject a format.
+   - Fast-fails incompatible 10-bit HEVC / Hi10P streams on 8-bit-only SoCs when no software FFmpeg Video plugin is present, and persists up to 200 unsupported infoHashes in local SharedPreferences to prioritize compatible 8-bit sources automatically.
+   - Strips slow AOSP libgav1 AV1 software decoder when Media3 libdav1d AAR is bundled.
+   - Runtime auto-detection (DecoderExtensionInspector.kt) of optional prebuilt extensions in app/libs and jniLibs:
+     * lib-decoder-ffmpeg-release.aar (Apache-2.0 wrapper + LGPLv2.1+ FFmpeg 6.0 audio static build)
+     * lib-decoder-av1-release.aar (Apache-2.0 wrapper + BSD-2-Clause libdav1d AV1 video)
+     * libmysivate_ffvideo.so + libavcodec.so + libswscale.so + libavutil.so (optional dynamically loaded LGPLv2.1+ FFmpeg 6.0 video plugin compiled with FF_THREAD_FRAME | FF_THREAD_SLICE, up to 8 threads, RGBA_8888 ANativeWindow output, loaded via System.loadLibrary in topological order).
+
+4. OpenGL ES 2.0 Video &amp; Ambient Blur Renderer (AmbientVideoView.kt / AmbientVideoRenderer.kt):
+   - Frame-synced RENDERMODE_WHEN_DIRTY pipeline (no wasted idle redraws).
+   - 4 compact 64x36 offscreen FBOs running downsample -&gt; multi-pass Kawase blur -&gt; temporal EMA smoothing -&gt; ambient composite behind letterboxed/pillarboxed video.
+   - Zero-permission audio-reactive bass pulse (uBassPulse) fed by BassAnalyzerAudioProcessor (2-stage low-pass filter at 145 Hz tapping decoded 16/24/32-bit/Float PCM).
+   - Dominant color extraction driving adaptive HUD tinting.
+   - Fast pass-through shader when enhancements are disabled; enhanced shader supporting real-time CAS, Anime4K-lite, and 3D LUT sampling via a single packed GL_TEXTURE_2D tile atlas.
+   - Strict GLES 2.0 texture-unit isolation (GL_TEXTURE0 for OES video surface, GL_TEXTURE1 for 2D LUT/dummy texture) for GPU compatibility across Adreno, Mali, and PowerVR.
+   - Automatic Native SurfaceView fallback for 10-bit/HDR/Dolby Vision hardware decoding and zero-overhead default TV playback (software RGBA_8888 output from optional FFmpeg video plugin remains compatible with GLES effects).
+
+5. Surgical P2P Streaming Engine &amp; Local Range Bridge (TsuvioTorrentEngine.kt + LocalTorrentHttpServer.kt):
+   - Built on libtorrent4j with DHT bootstrap nodes, saved DHT routing state (torrent_dht_state.bin), TCP + uTP, LSD, UPnP, NAT-PMP, strict end-game mode, 260 max connections, connection_speed=240, torrent_connect_boost=220, max_out_request_queue=1000, 4 AIO threads, and fast-kick timeouts (3-4s).
+   - Stage-1 surgical piece prioritization: Unlocks header piece, boundary/pipelined piece #1, and tail piece (or exact MKV Cues piece reported by C++17 prober) while keeping non-active pieces set to Priority.IGNORE; preserves a single Priority.LOW keep-alive anchor piece so swarms remain connected; separates foreground runway from background fill after first frame.
+   - Concurrent metadata acquisition racing P2P magnet metadata against public HTTP .torrent mirror caches (itorrents.org, torrage.info, btcache.me), plus background metadata prefetching (up to 4 top candidates) while browsing stream lists and disk caching in torrent_meta/.
+   - Localhost HTTP/1.1 Range server (127.0.0.1 ephemeral port) supporting HEAD/GET, 206 Partial Content, 416 Range Not Satisfiable, HTTP/1.1 Keep-Alive (timeout=15, max=32), RandomAccessFile reuse, single-piece read clamping, 256 KB stream buffer, event-driven PIECE_FINISHED wakeups (sub-millisecond AlertListener signaling), and monotonic request cancellation on rapid seeks.
+   - Hash-keyed piece cache (h_&lt;infoHash&gt;) with automatic LRU pruning: max 3 dirs / 1.5 GB on mobile, max 1 dir / 600 MB on TV Boxes.
+   - Fast OpenSubtitles 64-bit videoHash computation (&lt;1 ms via RandomAccessFile over first 64 KB + last 64 KB + file size) emitted automatically once header and tail pieces land on disk.
+
+6. Adaptive Buffering &amp; Playback Holder (TsuvioPlayerHolder.kt):
+   - Application-scoped ExoPlayer instance enabling seamless handoff to TsuvioPlaybackService.
+   - Network / P2P LoadControl: 20s min buffer, 50s max buffer, 350 ms bufferForPlaybackMs, 1.8s rebuffer recovery, 15s RAM back-buffer from keyframe for instant rewind.
+   - Local storage LoadControl: 8s min buffer, 20s max buffer, 600 ms bufferForPlaybackMs, 1.2s rebuffer recovery, 10s RAM back-buffer.
+   - Custom HTTP request header injection (User-Agent, Referer, Cookie, proxyHeaders) and cross-protocol redirect support.
+
+7. Zero-Dependency Offline Utilities:
+   - Offline EBML/Matroska Chapter Extractor (MkvChapterExtractor.kt) reading both SAF/Content URIs and local P2P MKV files via SeekHead random access.
+   - Offline ISO/IEC 18004 QR Code Encoder (QrCodeGenerator.kt): Byte mode, EC Level L, Versions 1-5 (up to 106 UTF-8 bytes) for LAN TV pairing.
+   - Built-in Zero-Dependency LAN Web Server (TvLanConfigServer.kt): Ephemeral/preferred port 8765, 4-digit per-session PIN authentication, shuts down immediately when dialog closes.
+   - Millisecond Playback &amp; Stream Diagnostics Logger (StreamDiagnosticsLogger.kt): Records P1 (resolve/DNS/connection/HTTP), P2 (probing vs decoder init), P3 (buffer/HW-SW/AV sync/dropped frames/rebuffers), and P4 (cold/warm cache/piece hit-miss/disk I/O), retaining up to 5 sessions locally in stream_diagnostics.log.
+
+======================================================================
+3. SUPPORTED FORMATS, CODECS &amp; PROTOCOLS
+======================================================================
+
+Local Video Container Extensions (VideoMetadataExtractor &amp; MediaStore/SAF Scanner):
+- .mkv, .mp4, .webm, .avi, .flv, .mov, .ts, .m2ts, .mts, .3gp, .3g2, .ogg, .ogv, .m4v, .wmv
+- P2P video file matching additionally scans: .mkv, .mp4, .m4v, .webm, .avi, .mov, .ts, .m2ts, .flv, .wmv, .3gp
+- External VIEW Intent MIME Types: video/*, application/x-matroska, application/ogg, application/vnd.apple.mpegurl, application/x-mpegurl, application/mp4 (schemes: content, file, http, https)
+
+Streaming &amp; Network Protocols:
+- HTTP/1.1, HTTPS (with custom proxy request headers, gzip/deflate JSON response decoding)
+- HLS (.m3u8) and DASH (.mpd) via AndroidX Media3
+- BitTorrent P2P magnet/infoHash streaming via built-in libtorrent4j (DHT, LSD, UPnP, NAT-PMP, TCP, uTP, UDP/HTTP/HTTPS trackers)
+- Optional External Local Bridge APIs: Local Server (default http://127.0.0.1:11470), TorrServer (default http://127.0.0.1:8090), or Custom server URL
+- JSON Add-on Protocol v3 endpoints: /manifest.json (supports http://, https://, and stremio:// URL normalization), /catalog/{type}/{id}.json (with search, genre, skip extras), /meta/{type}/{id}.json, /stream/{type}/{id}.json, /subtitles/{type}/{id}.json (with optional videoHash, videoSize, filename extras)
+- Embedded TV Wi-Fi LAN HTTP Console endpoints (PIN-protected via X-Tsuvio-Pin header or pin query param, 8 MB body limit): GET /api/status, POST /api/addons/install, POST /api/addons/toggle, POST /api/addons/remove, GET /api/backup/export, POST /api/backup/import, POST /api/subtitles/upload, POST /api/subtitles/delete, POST /api/play
+
+Video Codecs:
+- Via device MediaCodec (HW/SW) + Media3: H.264/AVC, H.265/HEVC (8-bit; 10-bit Main10 where device HW supports), AV1, VP9, VP8, MPEG-4, MPEG-2, H.263, Dolby Vision (with automatic HEVC HDR10 base-layer fallback for hybrid profiles)
+- Via optional Media3 libdav1d AAR (BSD-2-Clause): AV1 software decoding
+- Via optional LGPLv2.1+ FFmpeg Video plugin (libmysivate_ffvideo.so): HEVC (including 10-bit Main10), H.264 (including Hi10P), MPEG-2, VC-1, MPEG-4
+
+Audio Codecs &amp; PCM Formats:
+- Via device MediaCodec + Media3: AAC, Opus, Vorbis, FLAC, MP3, AC-3, E-AC-3 (device-dependent), PCM (16-bit, 24-bit packed LE, 32-bit int, 32-bit Float)
+- Via optional Media3 FFmpeg Audio AAR (LGPLv2.1+): AC-3, E-AC-3, DTS, TrueHD, MLP, ALAC, FLAC (and other enabled FFmpeg audio codecs)
+- Downmix &amp; DSP channel layouts: 1.0 Mono, 2.0 Stereo, 3.0, 4.0, 5.0, 5.1, 6.1, 7.1 -&gt; Stereo via ITU-R BS.775
+
+Subtitle Formats &amp; Archives:
+- External subtitle extensions: .srt, .ass, .ssa, .vtt (WebVTT), .sub, .smi, .ttml, .lrc (LRC auto-converted to SRT)
+- Compressed subtitle uploads/downloads auto-unpacked: .zip (first supported subtitle entry) and .gz / GZIP
+- Embedded container subtitle tracks supported via Media3 (disabled by default until selected by user)
+- Live subtitle sync range: +/-600,000 ms (+/-10 minutes) in 5 ms fine steps (hold-to-repeat) or +/-100 ms quick nudges / exact numeric dialog
+
+Subtitle Character Encodings (SubtitleCharsetTranscoder):
+- Auto-Detect (BOM + heuristic fallback)
+- UTF-8, UTF-16LE, UTF-16BE
+- Windows-1258 (Vietnamese), Windows-1252, ISO-8859-1
+- Shift-JIS, GB18030, EUC-KR
+- Output normalized cleanly to UTF-8 (LF line endings, BOM stripped)
+
+Color Grading &amp; Post-Processing Formats:
+- Adobe/standard 3D LUT .cube files (LUT_3D_SIZE 2..65, domain min/max normalization, packed into 2D RGBA tile atlas)
+- 4 built-in procedural 17x17x17 3D LUT presets: Teal &amp; Orange, Film 35mm Warm, Anime Vivid, Euro Cool
+- Real-time GPU sharpening modes: Off, CAS (Contrast Adaptive Sharpening), Anime4K-lite (gentle flat-area denoise + line darkening + edge-guarded sharpening)
+- Aspect / Crop modes: Fit, Fill (Crop), Stretch (Full), 16:9, 21:9 (Cinema), 18:9, 4:3
+
+Backup &amp; Export Formats:
+- User Watch Data Backup: JSON (format identifier tsuvio_backup_v1) containing watched list, continueWatching (with episode &amp; resume timestamp), and watchlist
+- Wrapped Card Export: 1080x1620 PNG saved via MediaStore/Gallery, plus plain-text clipboard export
+
+======================================================================
+4. COMPLETE FEATURE MATRIX
+======================================================================
+
+A. Navigation &amp; Top-Level Screens
+- Mobile floating pill bottom bar with real-time pager-synced sliding capsule, continuous icon tint/scale interpolation, haptic feedback, and direct thumb-scrubbing across tabs: MOVIES (PHIM), WATCHLIST (XEM SAU), VIDEO, SETTINGS.
+- TV left-side navigation rail: MOVIES, WATCHLIST, SETTINGS (VIDEO tab hidden on TV) + bottom shortcuts for Wi-Fi QR, Add-on Manager, and Refresh.
+- Top bar actions (contextual per tab): Add-on Manager, Catalog Refresh, Local Video Search toggle, Local Library Refresh. Hidden on TV Movies/Watchlist/Settings screens to maximize viewport space.
+
+B. Movies &amp; Discovery Tab (MOVIES / PHIM)
+- Search pill &amp; expandable search bar with IME submit, debounced live search (450 ms, &gt;=2 chars), Back-key collapse, and local device video search match merge (up to 8 matches).
+- Search history strip (saved locally in Room): one-tap replay, single-item delete, Clear All.
+- Compact Filter &amp; Category Menu sheet: Genre picker (18 standard genres + dynamic catalog genres), Year filter (All, 2026, 2025, 2024, 2023, 2020-2022, 2010-2019, Before 2010), Reset Filters, Watchlist shortcut, Watched shortcut, Offline Downloads shortcut, Add-on Manager shortcut, Catalog Refresh.
+- Active download status banner showing active task title, progress percentage, and transfer speed.
+- Continue Watching carousel &amp; full screen: episode badge, elapsed timestamp, progress bar, filter by All / Movies / Series, mark watched, remove single item, clear all history (with confirm dialog).
+- Popular Movies &amp; Popular Series horizontal carousels plus dynamic custom catalog sections from installed Catalog add-ons, with adaptive poster grids in See All screens (3 cols mobile, 5-6 cols wide/TV) and skip-based pagination (Load More).
+- 8-hour local Room catalog cache (CatalogCacheEntity) for fast startup and offline browsing of previously fetched discovery rows.
+- Poster long-press action sheet: Add/Remove Watchlist, Mark/Unmark Watched; history long-press adds Remove from History.
+- Empty-state guidance cards when no catalog add-on is installed or filters return zero matches.
+
+C. Movie / Series Detail &amp; Stream Picker
+- Mobile ModalBottomSheet with backdrop gradient (or poster fallback), IMDb rating, release year, runtime, type badge, genres, directors, and synopsis.
+- TV full-bleed edge-to-edge in-window cinema layout: full-screen backdrop artwork with smooth vertical scrim, top hero metadata, season/episode strips, add-on filter tabs, full-bleed horizontal stream card carousel with green/amber play circle badges, and bottom action bar (Quick Play, Watchlist, Watched, Download Subtitles, Reload, Delete History).
+- 1-tap Auto-Pick (&quot;Play Now&quot; / &quot;Resume&quot;) with intelligent StreamAutoPicker scoring (resolution preference cap, peer/seed count log boost, HLS bonus, codec compatibility awareness for HEVC 10-bit/Hi10P/AV1/Dolby Vision Profile 5 vs hybrid Profile 7/8, hardsub/raw penalties, known-incompatible hash avoidance).
+- Series Season &amp; Episode selector with unreleased/empty-stream episode highlighting (amber badge).
+- Per-add-on filter pills (All, individual add-on names) plus Original Add-on Order toggle.
+- Rich stream cards displaying header label, protocol badge (HLS / HTTP / P2P / Bridge / App), HC (hardcoded sub) &amp; DV (Dolby Vision) badges, release details, and 1-tap Offline Download button (saves to Movies/tsuvio).
+- Integrated Detail Subtitle Downloader dialog (language filter: All / Vietnamese / English; saves UTF-8 subtitle to Downloads/tsuvio).
+- Offline Downloads Manager sheet (TsuvioDownloadManager): tracks Preparing / Downloading / Saving / Completed / Failed / Cancelled states with progress bar, speed, peer count, cancel, remove, clear finished, and 1-tap Play from completed file.
+
+D. Watchlist Tab (WATCHLIST / XEM SAU)
+- Dedicated view filtered by All / Movies / Series, displaying poster, title, type badge, release year, single-item remove, Clear All, and tap-to-open detail screen.
+
+E. Offline Video Library &amp; Playlists Tab (VIDEO — Mobile/Tablet)
+- MediaStore video scanner + Storage Access Framework (SAF) custom folder scanner with Room indexing and metadata extraction (duration, resolution, codec).
+- Permission prompt card when video access is not yet granted.
+- Local live search filtering video title, codec, and folder.
+- User playlists bar: Create playlist, open playlist view, play playlist sequentially, add video to playlist, Play Next queue insertion, remove from playlist, delete playlist.
+- Video long-press sheet: Play Next, Add to Playlist, Remove from App Library only, or Delete Physical File (with Android 11+ MediaStore.createDeleteRequest consent flow and SAF DocumentsContract delete support).
+
+F. Video Player (PlayerActivity / PlayerScreen / PlayerHudOverlay)
+- Playback &amp; Transport: Play/Pause, +/-10s seek (buttons on mobile; D-Pad Left/Right on TV with hold acceleration to +/-30s), slim seekbar with MKV chapter tick markers and active chapter label, Previous/Next Episode or Playlist item navigation (Channel Up/Down, Media Next/Prev), automatic Watch History saving every 5 seconds, auto-mark Watched at &gt;=90% progress (videos &gt;30s), auto-advance Continue Watching to next episode on Series completion, floating &quot;Next Episode&quot; prompt during final 45s or &gt;=92% progress.
+- Cinematic Loading Screen: Displays backdrop/poster art and connection status while resolving sources or awaiting first frame.
+- Gestures (Mobile): Single tap toggles HUD, hold-to-2x fast-forward (320 ms press threshold, zero double-tap-to-seek), left vertical brightness slider (0.01-1.0), right vertical volume slider (0-100%), Screen UI Lock with floating Unlock button, Portrait/Landscape manual orientation toggle.
+- Remote Control &amp; D-Pad (TV): OK/Enter/Space toggles Play/Pause or clicks focused HUD control, Left/Right seeks -10s/+10s (-30s/+30s held), Up/Menu/Captions/Info opens TV Menu (also unlocks UI lock on non-touch TV Boxes), Down reveals HUD, Back closes modals -&gt; hides HUD -&gt; exits player.
+- Offline MKV Chapters &amp; Skip Button: Zero-copy EBML SeekHead chapter extraction for both local files and active P2P MKV streams (with keyword classification for Intro/OP/Recap/Previously/Prologue/Title and Ending/ED/Outro/Credits/Preview/Epilogue), floating Netflix-style Skip Intro / Skip Ending / Next Episode button, chapter jump list inside menu.
+- Subtitle System:
+  * Disabled by default from frame 0 so embedded tracks do not appear unrequested.
+  * Local file picker (mobile), Saved Local Subtitle Vault (app-private LAN-uploaded subs + indexed Downloads/tsuvio files with Primary/Dual/Delete controls), Add-on online subtitles (auto-enriched with 64-bit OpenSubtitles videoHash when available, VI/EN/All filter, Primary/Dual/Download buttons, retry + diagnostic feedback).
+  * Zero-reload Compose subtitle overlay for external/add-on primary and dual tracks (avoids interrupting P2P playback when switching subtitles).
+  * Dual Subtitles (secondary track anchored at top).
+  * Live +/-5 ms subtitle delay control (hold-to-repeat) + exact offset dialog (+/-100 ms nudges, reset 0 ms, +/-600,000 ms range).
+  * Snap-to-Dialogue Sync dialog: pauses playback, captures video timestamp, lets user search spoken lines inside loaded external subtitle, snap delay offset to heard line in one tap, or jump video straight to any cue.
+  * Subtitle Display Style right-side overlay: 3 vertical sliders for Opacity (25%-100%), Vertical Height (0%-45%), Text Size Scale (55%-220%), Outline toggle, and Reset button.
+  * Smart Hardsub Mask: frosted/blurred overlay band (RenderEffect blur on Android 12+ with adjustable opacity 30%-98%, height 6%-35%, and bottom offset 0%-35%) placed above burned-in video subtitles and below soft subtitles.
+  * 10-option Charset switcher with live re-transcoding of active primary and dual subtitles.
+- Player Menu (2-column mobile / 3-column wide landscape pill grid with &quot;!&quot; info popup per item; focused side drawer on TV):
+  * Subtitles &amp; Charset, Subtitle Display Style, Dual Sub / Hardsub Mask, Snap-to-Dialogue Sync, Playback Speed (0.25x-5.0x slider + presets 0.25x/0.5x/0.75x/1x/1.25x/1.5x/2x/3x/5x — mobile), Sleep Timer (Off, 15/30/45/60 min, End of Video — mobile), Audio Tracks selector + Disable Audio, Audio DSP (BS.775 Downmix, Drasula Cinema 3D, Night Mode DRC, Voice Clarity), Video Crop / Aspect Ratio (7 modes), GPU Shader (Off / CAS / Anime4K-lite + strength slider — mobile), 3D LUT (.cube import + 4 presets + intensity slider — mobile), Effects &amp; HUD (Ambient Blur, Bass-Reactive Blur, Adaptive HUD Tint, Stats for Nerds, Background Playback — mobile; direct Stats for Nerds toggle on TV), Audio Output Device switcher (Speaker / Wired / USB / Bluetooth via MediaRouter + Android system output switcher), Switch Stream Source (mid-playback without losing timestamp), MKV Chapters + Skip Intro/Outro toggle, Picture-in-Picture (PiP with -10s / Play-Pause / +10s RemoteActions — mobile).
+- Stats for Nerds Overlay: Live resolution, FPS, video codec, video bitrate, active decoder name (HW vs SW), dropped frames, audio codec/channels/sample rate/bitrate, buffer ahead (s), and bass energy.
+- Background Playback Service (TsuvioPlaybackService): Foreground service (mediaPlayback) with MediaSession notification controls (Previous, Play/Pause, Next, Stop), Wake Lock, pause-on-unplug (noisy audio), and persistent sleep timer countdown.
+
+G. Settings Tab (SETTINGS / CÀI ĐẶT)
+- Minimalist rows (tap title to open description dialog, toggle or compact action pill on right):
+  * Appearance: Theme mode segmented selector (System / Light / Dark), Dynamic Colors (Material You, Android 12+).
+  * Core &amp; Playback Toggles: Downmix BS.775 (5.1/7.1), Drasula Cinema 3D, Hybrid HW + SW Codec Layer, Background Playback.
+  * Tools &amp; Data Actions: Wi-Fi LAN &amp; QR Config Server, Add-on &amp; Stream Source Manager (shows count or Offline), tsuvio Wrapped (shows watched count), Scan Custom Folder (SAF), Batch Subtitle Workshop, Export Movie Data (JSON), Import Movie Data (JSON), Clear P2P Cache (displays current byte size, preserves DHT state), Stream Diagnostics Log toggle, Copy Stream Diagnostics Log (with Clear Logs option).
+  * App Info &amp; Transparency: Supported Codecs dialog (shows live runtime status of native core, hybrid orchestrator, HEVC Main10 HW/FFmpeg Video, FFmpeg Audio AAR, libdav1d AAR + format/codec/charset chips), Privacy &amp; Legal dialog (privacy statement, copyright, open-source license attributions), app metadata rows with clickable developer profile link.
+
+H. Companion Screens &amp; Dialogs
+- Add-on &amp; Source Manager Sheet: Paste JSON Add-on manifest URL (supports http/https/stremio:// normalization), launch Wi-Fi QR installer, select Auto-Pick preferred quality (720p / 1080p / 4K UHD), choose P2P core (Built-in libtorrent4j / Local Server 127.0.0.1:11470 / TorrServer 127.0.0.1:8090 / Custom URL), inspect capability badges (Catalog, Meta, Stream, Subtitles), enable/disable/remove add-ons, and launch direct HTTP/HTTPS/.m3u8 URL playback.
+- Wi-Fi LAN &amp; QR Config Dialog (TvLanConfigDialog + TvLanConfigServer): Generates offline QR code + URL + rotating 4-digit PIN + live activity log. Mobile browser console lets users (1) install/toggle/remove add-ons, (2) upload/delete .srt/.ass/.ssa/.vtt/.sub/.smi/.ttml/.lrc/.zip subtitles straight into TV app-private storage (zero TV storage permission required), (3) upload/download tsuvio JSON backups, and (4) push a direct video URL to play on TV. Server terminates immediately upon closing the dialog.
+- tsuvio Wrapped Screen: Filter by Watched or All History, copy selected movies as formatted plain text to clipboard, preview and save 1080x1620 PNG poster cards rendered with Material You 3 tonal palettes extracted from each film&#x27;s poster artwork.
+- Batch Subtitle Workshop Dialog: Select any folder via SAF, recursively counts subtitle files, batch transcodes legacy encodings to UTF-8, applies optional uniform +/-600,000 ms timestamp shift, strips HTML/ASS tag clutter, removes empty cues, writes either in-place or safe *_utf8 copies, shows progress bar and per-file log report.
+
+======================================================================
+5. SIGNATURE &amp; STANDOUT FEATURES
+======================================================================
+
+1. Unified Phone + Smart TV Box APK with Adaptive Zero-Overhead Paths: Automatically adapts navigation (floating pill bar vs TV rail), screen layouts (bottom sheet vs full-bleed landscape cinema detail), focus borders (exact shape-hugging 0 dp minimum touch padding on TV), player menus, and video rendering surface (GLES 2.0 vs native SurfaceView).
+2. Surgical End-Game P2P Streaming Engine (libtorrent4j + Localhost Range Server): Priority-locked piece windowing, C++17 container Cues offset lookup, concurrent HTTP .torrent mirror racing, background metadata prefetching on detail open, and sub-millisecond PIECE_FINISHED AlertListener wakeups for fast playback startup and responsive seeking.
+3. Mysivate Hybrid Core V5.2 C++17 Audio DSP with TV Passthrough Bypass: Runs ITU-R BS.775 downmix, Drasula 3D Haas spatializer, 5:1 Night Mode DRC, and 2-stage Voice Clarity EQ inside Media3 DefaultAudioSink using forced PCM capabilities so HDMI passthrough on TV Boxes cannot silence DSP effects.
+4. Zero-Permission Wi-Fi LAN QR Pairing &amp; Subtitle Vault: Solves missing file pickers and painful remote typing on AOSP/Android TV Boxes by spinning up a short-lived PIN-protected local web console with an offline-generated QR code for uploading subtitles, installing add-ons, restoring JSON backups, and pushing direct URLs.
+5. Offline-First Subtitle Engineering Suite: Zero-reload Compose primary/dual subtitles, 10-encoding auto-detection/transcoding, Snap-to-Dialogue searchable sync (+/-10 min at 5 ms resolution), frosted Smart Hardsub Mask, Batch Subtitle Workshop for entire season folders, and automatic 64-bit OpenSubtitles videoHash matching.
+6. 1:1 Frame-Synced Ambient Blur + Bass Pulse + Real-Time CAS/Anime4K-lite/3D LUTs: Powered by an isolated OpenGL ES 2.0 pipeline (64x36 Kawase + temporal EMA) with zero microphone permission required (taps internal PCM audio directly).
+7. Built-In 4-Pillar Stream Diagnostics Profiler: Records millisecond-level P1-P4 timing breakdowns (resolve/DNS/connection, probing vs decoder init, buffer/HW-SW/drops, cold-warm cache/I/O) entirely on-device without sending any telemetry externally.
+8. Hybrid HW/SW Codec Orchestration &amp; Unsupported Hash Memory: Prevents black-screen stalls on 8-bit-only SoCs by checking real MediaCodec profile levels, failing fast when 10-bit HEVC/Hi10P cannot be decoded, supporting optional LGPL dynamic FFmpeg Video plugins, and remembering incompatible hashes locally.
+
+======================================================================
+6. UI/UX &amp; CUSTOMIZATION
+======================================================================
+
+Design System: Material You 3 (Jetpack Compose) with rounded expressive geometry (16/20/24/28 dp shapes), clean typography scale, and fallback tonal blue/slate palette (seed light #395BA9 / background #FAF8FF; seed dark #B2C5FF / background #111318).
+Theming:
+- 3 theme modes: System, Light, Dark (PlayerActivity stays dark for cinema contrast).
+- Dynamic Color support extracting system wallpaper palette on Android 12+ (API 31+).
+- Adaptive Player HUD Tint extracting the dominant color from active video frames to tint player controls and sliders smoothly.
+- Wrapped PNG Export cards automatically derive unique Material You 3 palettes from each movie&#x27;s poster artwork.
+
+Navigation &amp; Controls:
+- Mobile floating pill tab bar with spring physics and direct thumb scrubbing.
+- TV left rail + crisp 2 dp concentric focus border with micro-scale animation (110 ms) and zero phantom 48 dp touch padding.
+- Player controls: Hold-to-2x speed, vertical brightness &amp; volume sliders, Screen UI Lock, Portrait/Landscape manual orientation toggle, Picture-in-Picture (API 31+ seamless resize with custom RemoteActions), Android TV D-Pad + hardware media/channel key mapping.
+- Modern Android Platform Support: Edge-to-edge display with displayCutoutPadding, immersive transient system bars inside PlayerActivity, predictive back callback support (enableOnBackInvokedCallback=&quot;true&quot;), 16 KB ELF page-size alignment for Android 15/16 devices, and Scoped Storage compliance (MediaStore + SAF).
+
+Visual &amp; Subtitle Customization:
+- Video Crop: 7 modes (Fit, Fill, Stretch, 16:9, 21:9, 18:9, 4:3).
+- GPU Shaders (mobile): CAS and Anime4K-lite with 10%-100% intensity slider.
+- 3D LUT Color Grading (mobile): 4 built-in presets + custom .cube import with 10%-100% intensity slider.
+- Subtitle Styling: Opacity (25%-100%), Height (0%-45%), Scale (55%-220%), Outline On/Off, Charset selection (10 options), Dual Subtitles, and adjustable Smart Hardsub Mask.
+
+Language Note:
+- Primary in-app UI strings are currently Vietnamese (with standard English technical identifiers such as codec names, System, Stats for Nerds, Dual Sub, and ISO/format labels).
+
+======================================================================
+7. PERMISSIONS, PRIVACY &amp; LEGAL / OPEN SOURCE LICENSES
+======================================================================
+
+Android Manifest Permissions (Transparent Breakdown):
+- INTERNET: Used strictly for user-initiated network actions — connecting to user-installed JSON add-ons (catalogs, metadata, streams, subtitles), optional HTTP .torrent mirror metadata caching and P2P streaming via libtorrent4j, loading poster/backdrop artwork via Coil, user-entered direct HTTP/HTTPS/HLS URLs, downloading movies/subtitles on request, and serving the on-demand local Wi-Fi LAN QR configuration console while that dialog is open. Idle by default with zero pre-installed add-ons.
+- ACCESS_NETWORK_STATE: Checks network availability for stream requests and LAN configuration diagnostics.
+- READ_MEDIA_VIDEO (Android 13+) / READ_EXTERNAL_STORAGE (maxSdkVersion 32): Optional local video library scanning in the mobile VIDEO tab. Users can also scan individual folders via SAF or upload TV subtitles via Wi-Fi LAN without granting broad storage access.
+- MODIFY_AUDIO_SETTINGS: Supports audio routing / output device inspection and Android audio session DSP effects (DynamicsProcessing / LoudnessEnhancer fallback).
+- FOREGROUND_SERVICE &amp; FOREGROUND_SERVICE_MEDIA_PLAYBACK: Keeps audio playing reliably in the background when Background Playback is enabled via TsuvioPlaybackService.
+- POST_NOTIFICATIONS (Android 13+): Displays playback notification controls while running in the background.
+- WAKE_LOCK: Prevents CPU/playback sleep interruptions during active background audio playback.
+
+Permissions NOT Requested:
+- No RECORD_AUDIO / microphone permission (Bass-Reactive Ambient Blur analyzes internal decoded PCM buffers).
+- No CAMERA permission (app displays QR codes; does not scan them).
+- No location, contacts, phone state, SMS, or advertising ID permissions.
+
+Privacy Policy &amp; Data Handling:
+- Zero developer data collection, zero analytics/crash-reporting/telemetry SDKs, zero advertisements, zero user accounts, and zero developer-operated backend servers.
+- All library indices, add-on manifests, watch history, watchlists, search history, preferences, uploaded LAN subtitles, and optional stream diagnostics logs (max 5 sessions) remain stored locally on the user&#x27;s device.
+- Android cloud auto-backup is disabled (android:allowBackup=&quot;false&quot;), and tsuvio.db is explicitly excluded from backup_rules.xml and data_extraction_rules.xml.
+- APK dependency metadata block is excluded from release builds (dependenciesInfo includeInApk=false).
+- External network cleartext HTTP traffic is enabled (usesCleartextTraffic=&quot;true&quot;) solely to support local LAN Wi-Fi QR consoles (http://192.168.x.x), localhost P2P streaming (http://127.0.0.1), local bridges (TorrServer / Local Server), and user-supplied HTTP stream/add-on URLs.
+- Third-party add-ons installed by the user and external torrent peers/trackers operate independently under their own terms and network exposure.
+
+License Status &amp; Open-Source Attributions:
+- Application License: Closed-Source Proprietary Software. Copyright (c) 2026 Tshusui. All rights reserved. Source code, UI/UX, OpenGL ES shaders, and Mysivate Hybrid Core V5.2 (C++17) are proprietary property of Tshusui.
+- Zero GPL Dependencies. Open-source components included or optionally loaded:
+  * AndroidX Media3 1.11.1 (ExoPlayer, HLS, DASH, UI, Common, Session) — Apache License 2.0
+  * AndroidX Core KTX, Lifecycle, Activity Compose, Jetpack Compose BOM, Material 3, Material Icons Extended, Room, DataStore Preferences, DocumentFile, MediaRouter — Apache License 2.0
+  * Kotlin Standard Library &amp; Kotlinx Coroutines Android — Apache License 2.0 (JetBrains)
+  * Coil 3 (coil-compose, coil-video, coil-network-okhttp) — Apache License 2.0
+  * libtorrent4j 2.1.0-31 (Java/JNI bindings) — MIT License
+  * libtorrent (native engine bundled inside libtorrent4j) — BSD-3-Clause License
+  * Optional extension — Media3 FFmpeg Audio wrapper (lib-decoder-ffmpeg-release.aar) — Apache License 2.0 wrapper + LGPLv2.1+ FFmpeg (release/6.0)
+  * Optional extension — Media3 AV1 wrapper (lib-decoder-av1-release.aar) — Apache License 2.0 wrapper + BSD-2-Clause libdav1d
+  * Optional extension — Dynamic FFmpeg Video plugin (libmysivate_ffvideo.so + libavcodec.so + libswscale.so + libavutil.so) — LGPLv2.1+ FFmpeg (release/6.0), dynamically linked</pre>
+    </article>
+  </main>
+</body>
+</html>

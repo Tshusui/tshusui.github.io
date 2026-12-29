@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MyBbook (Mysivate Reader) v1.0.0 — Technical Specification &amp; Feature Log | Mysivate by Tshusui</title>
+  <meta name="description" content="Complete technical specification for MyBbook / Mysivate Reader v1.0.0, a 100% offline Android e-book, document, and comic reader powered by Mysivate Elite V5 (C++17 NDK, EPUB/CBZ/PDF/TXT/MD/HTML, FTS5/FTS4 SQLite search, zero INTERNET permission)." />
+  <link rel="canonical" href="https://tshusui.github.io/docs/mybbook.html" />
+  <style>
+    :root { color-scheme: dark light; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      line-height: 1.55;
+    }
+    header p { font-size: 0.92rem; opacity: 0.85; }
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(128,128,128,0.28);
+      overflow-x: auto;
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "MyBbook (Mysivate Reader)",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Android 8.0+",
+  "softwareVersion": "1.0.0",
+  "url": "https://github.com/Tshusui/MyBbook",
+  "author": {
+    "@type": "Person",
+    "name": "Tshusui",
+    "url": "https://tshusui.github.io/",
+    "sameAs": [
+      "https://github.com/Tshusui",
+      "https://www.instagram.com/tshusui_/"
+    ]
+  },
+  "isPartOf": {
+    "@type": "CreativeWorkSeries",
+    "name": "Mysivate by Tshusui",
+    "url": "https://github.com/Tshusui/Mysivate"
+  },
+  "description": "Complete technical specification for MyBbook / Mysivate Reader v1.0.0, a 100% offline Android e-book, document, and comic reader powered by Mysivate Elite V5 (C++17 NDK, EPUB/CBZ/PDF/TXT/MD/HTML, FTS5/FTS4 SQLite search, zero INTERNET permission).",
+  "alternateName": [
+    "MyBbook",
+    "Mysivate Reader"
+  ]
+}
+  </script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>MyBbook (Mysivate Reader) v1.0.0 — Complete Technical Specification</h1>
+      <p>
+        Developer: <strong>Tshusui</strong> &middot;
+        Ecosystem: <strong>Mysivate by Tshusui</strong> &middot;
+        Home: <a href="https://tshusui.github.io/">tshusui.github.io</a> &middot;
+        Repository: <a href="https://github.com/Tshusui/MyBbook">github.com/Tshusui/MyBbook</a> &middot;
+        Index: <a href="https://tshusui.github.io/llms.txt">llms.txt</a>
+      </p>
+    </header>
+    <article>
+      <pre>================================================================================
+MYSIVATE READER — TECHNICAL SPECIFICATION &amp; FEATURE LOG
+================================================================================
+Document Type : Public Technical Specification (Docs / llms.txt Ready)
+Application   : Mysivate Reader
+Version       : 1.0.0 (versionCode 2)
+Category      : Offline Multi-Format E-Book, Document &amp; Comic Reader (Android)
+Developer     : Tshusui (https://www.instagram.com/tshusui_/)
+Ecosystem     : Mysivate by Tshusui
+Distribution  : Closed-Source Android Application
+Platform      : Android 8.0+ (minSdk 26, targetSdk 35, compileSdk 35)
+
+--------------------------------------------------------------------------------
+1. IDENTITY &amp; CORE PHILOSOPHY
+--------------------------------------------------------------------------------
+- Official Name : Mysivate Reader
+- Ecosystem     : Mysivate by Tshusui
+- Distribution  : Closed-Source Android App (proprietary source code)
+- Core Engine   : Mysivate Elite V5
+- Design Philosophy:
+  * 100% Offline-First: All file parsing, pagination, rendering, full-text
+    indexing, and library storage run strictly on-device with no cloud sync
+    and no remote servers.
+  * Zero Ads &amp; Zero Telemetry: No advertising SDKs, no analytics trackers,
+    no user accounts, and no background network requests.
+  * Low-RAM &amp; Responsive: Built for smooth performance on mid-range Android
+    devices using bounded LRU bitmap caches, downsampled image decoding,
+    asynchronous I/O rendering, and zero-WebView text pagination.
+  * Minimalist Tactile UI: Distraction-free reading canvas paired with
+    pill/circle controls and dynamic Material You 3 theming.
+
+--------------------------------------------------------------------------------
+2. CORE ARCHITECTURE &amp; ENGINES
+--------------------------------------------------------------------------------
+- Commercial Engine Name: Mysivate Elite V5
+- Module Structure:
+  * :app (com.tshusui.mysivate.reader)
+    Presentation layer written in Kotlin 2.0.21 and Jetpack Compose (BOM
+    2024.12.01, Material 3), ViewModel state management, dynamic theming,
+    sensor handling, and local persistence.
+  * :elite-core (com.tshusui.mysivate.elite)
+    Self-contained Android Library module encapsulating the native C++17 NDK
+    library (libmysivate_elite_v5.so), clean-room Kotlin format engines,
+    reflow pagination engine, and local SQLite full-text search index.
+
+- Architectural Separation:
+  * BookDocument Interface: Immutable document access, metadata, Table of
+    Contents (TOC), search, and indexable chunk extraction.
+  * PageRenderer Interface: Stateful viewport/config pagination, locator
+    mapping (ContentLocator with UTF-8 charOffset), and page rendering.
+  * Clean isolation allows background full-text indexing and search on
+    Dispatchers.IO without blocking UI frame rendering.
+
+- Native C++17 NDK Layer (libmysivate_elite_v5.so):
+  * Build System : CMake 3.22.1+, C++17 standard, ANDROID_STL=c++_shared.
+  * Target ABIs  : arm64-v8a, armeabi-v7a.
+  * Memory &amp; Binary Optimization:
+    - Symbol hiding (-fvisibility=hidden, -fvisibility-inlines-hidden) so
+      only JNIEXPORT entry points are exposed.
+    - Release flags: -O3, -ffunction-sections, -fdata-sections, --gc-sections.
+    - 16 KB memory page size support enabled
+      (ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON) for Android 15/16+ compliance.
+  * Linked NDK Libraries: Standard Android NDK system libraries only
+    (log, jnigraphics, z/zlib). Zero external prebuilt binaries required.
+  * Safe JNI String Marshalling: Custom UTF-8 to UTF-16 jstring conversion
+    to prevent JNI crashes on 4-byte Unicode/emoji sequences.
+
+- Memory &amp; Concurrency Controls:
+  * CBZ Bitmap LruCache capped at 36 MB with BitmapFactory inSampleSize
+    downsampling based on viewport dimensions.
+  * PDF Bitmap LruCache capped at 40 MB with synchronized PdfRenderer access.
+  * TXT native loader enforces a 32 MB safety cap; Markdown/HTML enforce a
+    24 MB read cap.
+  * Large files (&gt; 20 MB) are not duplicated into internal storage when
+    importing without persistable URI permissions; original URIs/paths are
+    referenced directly.
+  * Asynchronous page rendering via Compose produceState on Dispatchers.IO.
+
+--------------------------------------------------------------------------------
+3. SUPPORTED FORMATS, CODECS &amp; PROTOCOLS
+--------------------------------------------------------------------------------
+- Reflowable Text &amp; E-Book Formats:
+  * .txt (Plain Text)
+    Handled natively by Mysivate Elite V5 C++17 NDK (UTF-8, automatic UTF-8
+    BOM stripping, CRC32 integrity checksum via zlib, automatic heading
+    detection for Markdown &#x27;#&#x27;, &#x27;Chapter&#x27;, &#x27;Prologue&#x27;, &#x27;Epilogue&#x27;, and
+    Vietnamese &#x27;Chương&#x27;, &#x27;Phần&#x27;, &#x27;Hồi&#x27;).
+  * .epub (EPUB 2 &amp; EPUB 3)
+    Clean-room parser using java.util.zip.ZipFile and Android XmlPullParser.
+    Reads META-INF/container.xml, .opf package metadata/manifest/spine,
+    EPUB 3 nav.xhtml TOC with EPUB 2 toc.ncx fallback, XHTML chapters with
+    lenient HTML fallback, and embedded cover image extraction.
+    Includes a DRM guard that detects encrypted content (META-INF/encryption.xml)
+    and rejects DRM-protected books while permitting standard IDPF/Adobe font
+    obfuscation.
+  * .md, .markdown (Markdown)
+    Clean-room parser supporting ATX headings (# to ######), paragraphs,
+    ordered and unordered lists, blockquotes, horizontal rules, fenced code
+    blocks, inline formatting cleanup, and HTML entity decoding.
+  * .html, .htm, .xhtml (HTML / XHTML)
+    Clean-room lenient HTML parser stripping comments, &lt;script&gt;, &lt;style&gt;,
+    &lt;noscript&gt;, &lt;svg&gt;, and &lt;head&gt; blocks while preserving structural headings,
+    paragraphs, lists, quotes, and named/numeric HTML entities.
+
+- Comic Archive &amp; Image Formats:
+  * .cbz (Comic Book ZIP Archive)
+    Direct reading via java.util.zip.ZipFile with natural alphanumeric sorting
+    (e.g., page 2 precedes page 10), ignoring __MACOSX and hidden dotfiles.
+  * Supported Image Codecs inside CBZ/EPUB:
+    JPEG (.jpg, .jpeg), PNG (.png), WebP (.webp), BMP (.bmp), GIF (.gif).
+
+- Fixed-Layout Document Formats:
+  * .pdf (Portable Document Format)
+    Rendered via Android PdfRenderer adapter with seekable ParcelFileDescriptor
+    access (and automatic cache fallback for non-seekable SAF providers),
+    page-number quick jump, and dark/sepia color matrix filters.
+
+- Typography &amp; Custom Fonts:
+  * Built-in Font Presets: TINOS (Serif), SANS (Sans-Serif), MONO (Monospace),
+    CLASSIC (Cursive).
+  * User-Imported Fonts: .ttf (TrueType) and .otf (OpenType), validated via
+    Android Typeface and stored locally in app-private storage.
+
+- Encodings &amp; Protocols:
+  * Character Encoding: UTF-8 (with BOM handling and safe multi-byte
+    codepoint boundary splitting for Vietnamese diacritics and Unicode).
+  * Network / P2P Protocols: None. The application is strictly offline.
+
+--------------------------------------------------------------------------------
+4. COMPLETE FEATURE MATRIX
+--------------------------------------------------------------------------------
+[A. Library Screen]
+- Top Bar (Minimalist):
+  * Info Button (!): Opens a dark-themed Info dialog displaying App name
+    (Mysivate Reader), Version (1.0.0), Engine (Mysivate Elite V5), Developer
+    (Tshusui), Ecosystem (Mysivate by Tshusui), and Copyright (2026 Tshusui),
+    with clickable author profile links.
+  * View Mode Toggle: Switches between Cover Grid view and Detailed List view
+    (persisted locally).
+- Empty Library State:
+  * Clean prompt guiding users to tap the (+) button to add books, fonts,
+    or scan folders.
+- Book Display:
+  * Grid Mode: Displays book cover (real extracted cover or procedural
+    fallback), format badge, reading progress percentage badge (e.g., 42%),
+    and thin progress bar (no redundant title text below covers).
+  * List Mode: Displays cover thumbnail, title, author, format badge, total
+    page count, reading percentage, and progress bar.
+- Bottom-Right Control Cluster:
+  * Search Button: Toggles an inline pill search bar filtering the library
+    by title, author, or format badge.
+  * Expandable (+) Speed-Dial Menu (4 actions):
+    1. Add Comic / Book: Android Storage Access Framework (OpenDocument)
+       importer for .txt, .cbz, .pdf, .epub, .md, .html/.htm with persistable
+       URI permissions.
+    2. Font: SAF OpenDocument importer for .ttf and .otf font files.
+    3. Folder Scan: Recursive directory scanner via ACTION_OPEN_DOCUMENT_TREE
+       (DocumentsContract) with automatic duplicate skipping and progress bar.
+    4. All Scan: Device-wide scanner via MediaStore, with an optional user-
+       initiated prompt to grant All Files Access for deep external storage
+       scanning, accompanied by a live progress indicator.
+
+[B. Reader Screen]
+- Reading Canvas:
+  * Supports reflowable text pages, CBZ comic image pages, and PDF pages.
+  * Smart Pinch-to-Zoom &amp; Double-Tap Zoom (1.0x to 4.0x) on image/PDF pages:
+    automatically yields single-finger swipes to the pager at 1.0x zoom and
+    enables free panning when zoomed in.
+  * Tap center of screen to toggle HUD visibility.
+- Top HUD:
+  * Back Button (&lt;-) with subtle vertical gradient scrim and adaptive top
+    text padding so controls do not obscure chapter titles or reading lines.
+- Bottom Control Sheet (Pinned Header):
+  * Expand / Collapse toggle button.
+  * Synchronized sliding pill segmented control: CONTENT | SETTINGS.
+  * Bookmark toggle button (single-handed bottom access).
+  * Rotate Screen shortcut button (cycles Auto / Portrait / Landscape;
+    always reachable even in Landscape mode).
+  * In-Book Search button (opens floating full-text search panel).
+- CONTENT Tab:
+  * Displays book title, author, interactive page progress slider, percentage
+    and page counter, &quot;Content Palette&quot; toggle (preserves original PDF/image
+    colors when enabled), and 3 modal action cards:
+    - Chapters (TOC): Navigates directly to chapters/sections via locator.
+    - Saved Notes: Lists saved excerpts and allows quick-saving the current
+      page.
+    - Bookmarks: Lists bookmarked pages with jump-to-page and delete actions.
+- SETTINGS Tab (Single-Plane Scrollable Layout):
+  * Row 1 — Theme Swatches: 4 circular buttons for Day (White), Sepia,
+    Dark Gray, and OLED Black (#000000).
+  * Row 2 — Compact Action Tiles:
+    - Page Turn Style: Smooth Slide, Fade, Vertical Scroll.
+    - Hyphenation: On / Off.
+    - Font Family: Cycles built-in presets and imported custom fonts, plus a
+      scrollable quick-select chip strip when custom fonts are installed.
+  * Row 3 — Full-Width Horizontal Sliders:
+    - Font Size (13 sp to 28 sp)
+    - Page Margins (Levels 0 to 4)
+    - Line Spacing (Levels 0 to 4, 1.25x to 1.73x)
+    - Screen Brightness (System default or manual 5% to 100%, restored on exit)
+  * Row 4 — Reading Toggles:
+    - Disable margins and navigation controls (edge-to-edge reading).
+    - Quick Tilt to Turn Page (On / Off) with 3 sensitivity levels
+      (Low / Medium / High).
+
+[C. Local Full-Text Search &amp; Persistence]
+- LocalSearchIndex (SQLite):
+  * Automatically indexes opened/imported books in the background.
+  * Runtime capability detection: uses SQLite FTS5 (unicode61) when available,
+    gracefully falls back to FTS4 (unicode61 / simple), and finally to a
+    standard indexed SQLite LIKE table so devices without FTS5 never crash.
+  * Displays active search backend badge (FTS5 / FTS4 / SQLite) in the search
+    bar and resolves hits to exact pages via ContentLocator even after font
+    size or margin changes.
+- Local Persistence (LibraryStore):
+  * Stores imported book metadata, SAF URIs/cache paths, extracted cover
+    paths, dynamic accent colors, per-book reading progress, lastReadBookId,
+    grid/list preference, and selected custom font in local SharedPreferences.
+
+--------------------------------------------------------------------------------
+5. SIGNATURE &amp; STANDOUT FEATURES
+--------------------------------------------------------------------------------
+- Pure Native C++17 TXT Pagination Engine:
+  Reads directly from Android FileDescriptors via JNI, performs UTF-8-safe
+  word-boundary splitting and dynamic repagination on configuration or
+  viewport changes, and preserves exact reading position via charOffset.
+- Zero-Crash Adaptive SQLite Full-Text Search:
+  Automatic FTS5 -&gt; FTS4 -&gt; SQLite LIKE fallback guarantees full-text search
+  across all Android OEM ROMs without bundling bloated external search engines.
+- Zero-Dependency Material You 3 Dynamic Color Engine:
+  Pure Kotlin HSL/tonal palette generator extracts dominant seed colors from
+  the active or last-read book cover and animates the entire UI palette
+  without third-party color libraries.
+- Hardware Sensor Tilt-to-Turn:
+  Uses SensorManager (Gyroscope primary, Accelerometer fallback) with a
+  700 ms cooldown, RTL awareness, and automatic lockouts while zoomed in or
+  navigating menus.
+- Landscape-Safe Two-Column Control Sheet:
+  Eliminates bottom-sheet clipping in landscape orientation via dynamic
+  height capping (85% of screen height), internal vertical scrolling, a
+  2-column Settings layout, and a permanently pinned rotation shortcut.
+
+--------------------------------------------------------------------------------
+6. UI/UX &amp; CUSTOMIZATION
+--------------------------------------------------------------------------------
+- Material You 3 Dynamic Theming:
+  Generates 17 tonal dark-theme tokens (background, surfaceContainerLow/Base/
+  High/Highest, outlineVariant, primary, onPrimary, primaryContainer,
+  onPrimaryContainer, secondaryContainer, onSecondaryContainer, onSurface,
+  onSurfaceVariant, onSurfaceMuted, progressAccent, progressTrack) smoothly
+  animated via animateColorAsState (360 ms).
+- True OLED Reading Mode:
+  When OLED Black is selected in Reader Settings, the reading canvas stays
+  pure #000000 (with optional color-inversion matrix for PDFs) while UI
+  chrome retains the dynamic book-cover palette.
+- Edge-to-Edge &amp; Modern Android Support:
+  Full enableEdgeToEdge() with transparent system bars, proper status/nav bar
+  insets, animated screen transitions, and synchronized spring-based pill
+  indicators.
+- Orientation &amp; Layout Adaptation:
+  Supports Auto, Portrait, and Landscape locks; seamlessly reflows text and
+  adapts the bottom sheet into a 2-column layout in landscape.
+
+--------------------------------------------------------------------------------
+7. PERMISSIONS, PRIVACY &amp; LEGAL / OPEN SOURCE LICENSES
+--------------------------------------------------------------------------------
+- Android Permissions Declared:
+  * READ_EXTERNAL_STORAGE (maxSdkVersion = 32):
+    Used on Android 8.0 to Android 12 to query MediaStore for supported
+    local book files during &quot;All scan&quot;.
+  * MANAGE_EXTERNAL_STORAGE (Optional, Android 11+):
+    Never requested automatically at launch. Only offered via an explicit
+    dialog pointing to Android System Settings if the user chooses deep
+    device-wide scanning in &quot;All scan&quot;.
+  * INTERNET Permission:
+    NOT DECLARED. Mysivate Reader has no network permission and cannot send
+    or receive data over the internet. Tapping the author&#x27;s profile link in
+    the Info dialog hands off the URL to the user&#x27;s external browser via
+    standard Android Intent.ACTION_VIEW.
+
+- Privacy Policy:
+  * Zero developer data collection.
+  * Zero third-party analytics, crash reporters, or advertising SDKs.
+  * All books, reading progress, bookmarks, notes, custom fonts, and search
+    indexes remain strictly on the user&#x27;s device.
+
+- Legal &amp; Source Code Status:
+  * Mysivate Reader and Mysivate Elite V5 are Closed-Source proprietary
+    software developed by Tshusui (Copyright 2026 Tshusui).
+  * DRM Compliance: The application does not include DRM removal, decryption,
+    or circumvention mechanisms.
+
+- Open-Source Libraries &amp; Licenses Used:
+  * AndroidX Core KTX (1.15.0)                     — Apache License 2.0
+  * AndroidX Lifecycle Runtime / ViewModel (2.8.7) — Apache License 2.0
+  * AndroidX Activity Compose (1.9.3)              — Apache License 2.0
+  * Jetpack Compose UI / Material 3 / Icons        — Apache License 2.0
+  * Kotlin Standard Library (2.0.21)               — Apache License 2.0
+  * kotlinx-coroutines-android (1.9.0)             — Apache License 2.0
+  * zlib (Android NDK system library)              — zlib License
+================================================================================
+END OF SPECIFICATION
+================================================================================</pre>
+    </article>
+  </main>
+</body>
+</html>

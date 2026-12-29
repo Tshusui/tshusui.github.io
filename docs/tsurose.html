@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>tsurose v1.6.0 — Technical Specification &amp; Feature Log | Mysivate by Tshusui</title>
+  <meta name="description" content="Complete technical specification for tsurose v1.6.0, a lightweight privacy-first Android web browser with lock-free 96-bit hash AdBlockEngine, Keystore AES-256-GCM LocalVault, WebKit Multi-Profile Incognito, background HTML5 media playback, and interactive PiP." />
+  <link rel="canonical" href="https://tshusui.github.io/docs/tsurose.html" />
+  <style>
+    :root { color-scheme: dark light; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      line-height: 1.55;
+    }
+    header p { font-size: 0.92rem; opacity: 0.85; }
+    pre {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(128,128,128,0.28);
+      overflow-x: auto;
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "tsurose",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Android 8.0+",
+  "softwareVersion": "1.6.0",
+  "url": "https://github.com/Tshusui/tsurose",
+  "author": {
+    "@type": "Person",
+    "name": "Tshusui",
+    "url": "https://tshusui.github.io/",
+    "sameAs": [
+      "https://github.com/Tshusui",
+      "https://www.instagram.com/tshusui_/"
+    ]
+  },
+  "isPartOf": {
+    "@type": "CreativeWorkSeries",
+    "name": "Mysivate by Tshusui",
+    "url": "https://github.com/Tshusui/Mysivate"
+  },
+  "description": "Complete technical specification for tsurose v1.6.0, a lightweight privacy-first Android web browser with lock-free 96-bit hash AdBlockEngine, Keystore AES-256-GCM LocalVault, WebKit Multi-Profile Incognito, background HTML5 media playback, and interactive PiP.",
+  "alternateName": [
+    "Tsurose"
+  ]
+}
+  </script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>tsurose v1.6.0 — Complete Technical Specification</h1>
+      <p>
+        Developer: <strong>Tshusui</strong> &middot;
+        Ecosystem: <strong>Mysivate by Tshusui</strong> &middot;
+        Home: <a href="https://tshusui.github.io/">tshusui.github.io</a> &middot;
+        Repository: <a href="https://github.com/Tshusui/tsurose">github.com/Tshusui/tsurose</a> &middot;
+        Index: <a href="https://tshusui.github.io/llms.txt">llms.txt</a>
+      </p>
+    </header>
+    <article>
+      <pre>================================================================================
+TSUROSE — FULL TECHNICAL SPECIFICATION &amp; FEATURE LOG
+================================================================================
+Application: tsurose
+Package ID: com.tshusui.tsurose
+Current Version: 1.6.0 (versionCode: 7 — GitHub Release Edition)
+Developer: Tshusui (https://www.instagram.com/tshusui_/)
+Ecosystem: Mysivate by Tshusui
+Distribution Model: Closed-Source Android Application (Independent / GitHub Releases)
+Platform: Android 8.0+ (minSdk 26 | targetSdk 35 | compileSdk 35)
+================================================================================
+
+
+1. IDENTITY &amp; CORE PHILOSOPHY
+--------------------------------------------------------------------------------
+- Official Name: tsurose
+- Category: Lightweight, Privacy-First Android Web Browser
+- Ecosystem: Mysivate by Tshusui
+- Distribution: Closed-source standalone APK distributed independently via GitHub
+  Releases.
+- Core Design Philosophy:
+  * Low-RAM &amp; Lightweight Footprint: Strict zero-heavy-library approach (no Room,
+    no KSP, no material-icons-extended). All UI icons are compiled as 58 custom
+    lightweight 24x24 XML vectors with R8 code minification and resource
+    shrinking enabled.
+  * Privacy-First &amp; Zero Telemetry: 100% local data processing, zero developer
+    servers, zero analytics SDKs, zero built-in advertisements, and disabled
+    Google Safe Browsing telemetry by default.
+  * OS-Native Longevity: Built directly on Android System WebView and AndroidX
+    WebKit so the underlying Chromium rendering and security engine receives
+    OS-level updates without requiring constant APK rebuilds.
+  * High-Density Power-User Ergonomics: Minimalist bottom-bar navigation paired
+    with advanced media controls, ad/tracker blocking, and granular per-site
+    controls.
+
+
+2. CORE ARCHITECTURE &amp; ENGINES
+--------------------------------------------------------------------------------
+- Rendering &amp; Web Engine:
+  * Android System WebView + androidx.webkit:webkit:1.12.1 (Multi-Profile API,
+    ServiceWorkerClientCompat, addDocumentStartJavaScript).
+- Application Stack:
+  * Language: Pure Kotlin (Kotlin 2.0.21) + Kotlinx Coroutines.
+  * UI Toolkit: Jetpack Compose (Compose BOM 2024.12.01) + Material You 3.
+  * Build Toolchain: Android Gradle Plugin 8.7.3 | Gradle 8.9.
+- Native Ad &amp; Tracker Blocking Engine (AdBlockEngine):
+  * Lock-free 96-bit binary hash index combining 64-bit FNV-1a and 32-bit DJB2
+    stored in primitive LongArray and IntArray structures (~2.4 MB RAM for
+    200,000 domains; sub-microsecond lookup latency).
+  * Dual-layer interception operating across both
+    WebViewClient.shouldInterceptRequest() and ServiceWorkerClientCompat.
+- RAM Governance &amp; Tab Lifecycle Engine (TabManager):
+  * Configurable LRU live WebView pool capped at 1 to 5 active tabs (default: 3).
+  * Background live tabs immediately invoke onPause(); older tabs serialize
+    their state via saveState() and call destroy() to reclaim ~70-150 MB of RAM
+    per frozen tab.
+  * Graceful crash recovery via onRenderProcessGone() and proactive memory
+    trimming via onTrimMemory().
+- Local Encrypted Storage Engine (LocalVault):
+  * Android Keystore-backed AES-256-GCM encryption for local sensitive JSON
+    stores (browsing history, userscripts, and per-site rules), with automatic
+    migration from unencrypted legacy files.
+
+
+3. SUPPORTED FORMATS, CODECS &amp; PROTOCOLS
+--------------------------------------------------------------------------------
+- Network Protocols:
+  * HTTPS (HTTPS-Only mode enabled by default with strict SSL certificate error
+    cancellation).
+  * HTTP (blocked at the OS level via network_security_config.xml, explicitly
+    permitted only for localhost, 127.0.0.1, and 10.0.2.2).
+- Web Standards &amp; Media Playback:
+  * Standard HTML5, CSS3, JavaScript, WebAudio, and HTML5 Video/Audio codecs
+    natively supported by the device&#x27;s Android System WebView and OS media stack.
+- Media Sniffer Detection Formats:
+  * Video &amp; Streaming Manifests: .mp4, .m3u8 (HLS), .mpd (DASH).
+  * Audio: .mp3, .m4a, .flac.
+- Document, Archive &amp; Image Formats:
+  * Offline Web Archives: .mht (via WebView.saveWebArchive(), isolated via
+    FileProvider).
+  * Document Export: PDF / System Print (via Android PrintManager).
+  * Page Screenshots: PNG (saved to Pictures/tsurose).
+  * Custom New Tab Wallpaper: JPEG (auto-resized to &lt;=1600px, stored locally as
+    ntp_background.jpg).
+  * Configuration &amp; Backup: UTF-8 JSON (unified backup schema v3 via Android
+    Storage Access Framework).
+- Download Security Heuristics:
+  * Explicit red warning prompts for potentially dangerous executable/package
+    extensions: .apk, .xapk, .sh, .exe, .bat, .dex.
+- Adblock Filter List Formats:
+  * Hosts-file and domain-list formats supporting offline default rules and
+    remote updates from OISD Small, ABPVN, HaGeZi Multi Normal, EasyList, and
+    StevenBlack Hosts.
+
+
+4. COMPLETE FEATURE MATRIX
+--------------------------------------------------------------------------------
+4.1 Navigation, Address Bar &amp; Gestures
+- Bottom-aligned omnibox with rounded touch targets and explicit focus/keyboard
+  handling.
+- 100% offline URL autocomplete suggestions sourced locally from Bookmarks and
+  Browsing History.
+- Horizontal swipe gesture on the Address Bar to switch rapidly between open
+  tabs.
+- Dedicated Home button on the Address Bar and contextual quick Picture-in-Picture
+  (PiP) trigger on pages with active video.
+- Native pull-to-refresh implemented directly in TsuroseWebView without external
+  swipe-refresh libraries.
+- Long-press context menu (HitTestResult + requestFocusNodeHref) for links and
+  images: open in new tab, open in background tab, open in Incognito tab, copy
+  link, share link, and download image.
+- Controlled multi-window support (target=&quot;_blank&quot; and window.opener) restricted
+  strictly to user gestures (isUserGesture == true) to support OAuth login popups
+  while blocking automated ad popups.
+
+4.2 Tab Management &amp; Incognito Isolation
+- True isolated Incognito tabs powered by AndroidX WebKit Multi-Profile
+  (ProfileStore), automatically wiping cookies/storage and deleting the profile
+  when the last private tab closes.
+- Biometric / Device Credential Lock (BiometricPrompt on Android 10+,
+  KeyguardManager on Android 8-9) to lock Incognito tabs automatically when the
+  app moves to the background.
+- Tab Pinning: pins important tabs to the top of the switcher and protects them
+  from &quot;Close All&quot; actions.
+- Color-Coded Tab Groups: organize tabs into 4 categories (Work, Entertainment,
+  Read Later, Research) with quick group filtering.
+- Undo Closed Tab: restores up to 15 recently closed standard tabs via Snackbar
+  or the Tab Switcher (Incognito tabs are never recorded).
+
+4.3 Media, Video, Background Playback &amp; Picture-in-Picture (PiP)
+- Background Media Playback: TsuroseWebView overrides window visibility changes
+  and pairs with BackgroundMediaService to keep HTML5 audio/video playing when
+  the user presses Home or turns off the screen. Scoped by default to media
+  origins and per-site toggles in Shield, automatically excluding login,
+  banking, and CAPTCHA pages.
+- Advanced Picture-in-Picture (PiP):
+  * Persistent WebView node mounting in Compose to prevent video detachment
+    during PiP transitions.
+  * Auto-enter PiP support on Android 12+ during fullscreen playback.
+  * SPA-compatible PiP pipeline using video bounding-box sourceRectHint,
+    fullscreen escalation, and temporary resize-event locking.
+  * 3 native system RemoteAction controls directly on the PiP window: Rewind
+    10s, Play/Pause (dynamic icon state), and Forward 10s via non-exported
+    internal BroadcastReceiver.
+  * Live video progress bar and timestamp overlay (mm:ss / mm:ss) updated every
+    500ms at the bottom edge of the PiP window.
+- HTML5 Video Speed Controller: quick playback speed selector (0.75x to 2.0x)
+  in the Menu.
+- Media Sniffer: captures streaming and media links (.mp4, .m3u8, .mpd, .mp3,
+  .m4a, .flac) from network requests plus an on-demand DOM scanner with copy,
+  open-in-new-tab, and download actions.
+
+4.4 Adblocking, Privacy &amp; Security Controls
+- Dual-layer domain/tracker blocking + ad-subdomain heuristics + cross-domain
+  popunder/ad-redirect interception.
+- Pre-paint CSS cosmetic filtering via addDocumentStartJavaScript() paired with
+  a throttled MutationObserver for dynamic banners.
+- Automatic URL tracking parameter stripping (utm_*, fbclid, gclid, si, etc.).
+- YouTube ad payload filtering (ytInitialPlayerResponse / fetch / JSON.parse).
+- Shield Sheet: per-site adblock toggle, per-site background playback toggle,
+  filter list manager with 7-day auto-update and visible third-party license
+  badges, and quick access to Site Settings.
+- Per-Site Settings (SiteSettingsSheet): granular domain-level overrides for
+  JavaScript, Cookies, Camera, Microphone, and Popups.
+- Material 3 JavaScript Dialogs: custom AlertDialog replacements for alert(),
+  confirm(), and prompt() with a per-session &quot;Block additional dialogs from this
+  site&quot; anti-spam checkbox.
+- Ephemeral Mode (auto-wipe on exit) and one-tap Nuclear Wipe.
+
+4.5 Reading, Productivity &amp; Power-User Tools
+- Reader Mode: extracts clean article text on-page with A-/A+ font sizing and
+  3 reading themes (Dark, Sepia, Light).
+- Find in Page, Desktop Site toggle, Web Text Zoom (75% to 150% in 5% steps),
+  and Lite Mode (disables network image loading).
+- On-demand Page Translation (Vietnamese web translation, connects only when
+  explicitly tapped).
+- Page Screenshot tool saving PNG captures to Pictures/tsurose with instant
+  sharing via FileProvider.
+- Offline Page Saving (.mht) and Print / Export to PDF via PrintManager.
+- In-App Downloads Manager: reads live status from Android DownloadManager,
+  allows renaming files before download, warns on dangerous file extensions, and
+  supports opening/deleting items.
+- Local Userscripts: manage domain-specific or wildcard (*) JavaScript snippets
+  (wildcard scripts automatically exclude login and banking pages).
+- Bookmarks &amp; Local History: add/edit/delete bookmarks with an Offline Pages
+  tab; searchable local history with single/bulk deletion, automatic exclusion of
+  Incognito tabs, automatic stripping of sensitive URL credentials/tokens/OAuth
+  fragments, and optional auto-clear on exit.
+- Unified JSON Backup &amp; Restore: exports/imports settings, bookmarks, Site
+  Settings, allowlists/blocklists, background-play hosts, and userscripts via
+  Storage Access Framework (strictly excludes history and cookies).
+
+4.6 Settings, More Settings &amp; Info Structure
+- Main Settings: streamlined layout with Appearance/Start Page customization,
+  Search Engine (built-in + custom %s template), History controls, RAM tab pool
+  limit, Backup/Restore, and Info.
+- More Settings subpage: consolidates Video &amp; Background Playback, Adblocking &amp;
+  Security, Site Settings, and Custom User-Agent (presets for Chrome Linux,
+  Chrome Windows, Safari iOS, or custom string).
+- Info &amp; Legal Sheet: displays app identity, clickable Developer links
+  (Tshusui), Local-Only Privacy Policy, Open Source Licenses (Apache 2.0),
+  third-party filter list attributions/licenses, and AS-IS disclaimers.
+
+
+5. SIGNATURE &amp; STANDOUT FEATURES
+--------------------------------------------------------------------------------
+- True Background Media Playback on System WebView: Custom TsuroseWebView
+  visibility override combined with BackgroundMediaService enables uninterrupted
+  background audio/video playback across websites without requiring external
+  extensions or heavy custom browser engines.
+- Interactive PiP with 10s Seek &amp; Live Progress Bar: Native Android PiP
+  RemoteActions (Rewind 10s, Play/Pause, Forward 10s) synchronized with a live
+  HTML5 video progress overlay and SPA fullscreen/resize protection.
+- Lock-Free 96-Bit Binary Hash AdBlocker: Delivers sub-microsecond domain
+  blocking across 200,000+ entries in ~2.4 MB of RAM with zero third-party
+  adblock SDK dependencies.
+- Keystore-Encrypted Local Vault + Biometric Incognito Lock: Protects local
+  history, userscripts, and site rules with AES-256-GCM while isolating private
+  sessions behind WebKit Multi-Profile and OS biometric authentication.
+- Zero-Heavy-Library Architecture: Full Material You 3 Compose browser with 58
+  custom XML vectors and zero bloated icon or ORM libraries.
+
+
+6. UI/UX &amp; CUSTOMIZATION
+--------------------------------------------------------------------------------
+- Design System: Material You 3 (Jetpack Compose) with Dynamic Color always
+  enabled by default on Android 12+.
+- Chrome-Style New Tab Page Customization:
+  * User Wallpaper Picker via Android OpenDocument (auto-compressed/resized to
+    &lt;=1600px locally) with adaptive readability scrim and one-tap removal.
+  * 9 Color Palettes affecting the app theme and Start Page: Default (Dynamic),
+    Wallpaper-Extracted (auto-derived from user wallpaper), Rose, Blue, Teal,
+    Green, Amber, Lavender, and Pure Black (AMOLED).
+- High-Density Progressive Disclosure UI: Option descriptions in Settings and
+  Shield are hidden by default to maximize screen space; tapping any option
+  title smoothly expands or collapses its description via AnimatedVisibility.
+- Ergonomic Bottom Controls: Address bar, tab switcher, and modal bottom sheets
+  optimized for one-handed use on modern tall-aspect Android screens.
+
+
+7. PERMISSIONS, PRIVACY &amp; LEGAL / OPEN SOURCE LICENSES
+--------------------------------------------------------------------------------
+7.1 Android Permissions (Transparent Breakdown)
+- android.permission.INTERNET: Required for core web browsing, search queries,
+  and optional filter list updates.
+- android.permission.FOREGROUND_SERVICE &amp;
+  android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK: Used exclusively by
+  BackgroundMediaService to keep active web audio/video alive in the background.
+- android.permission.POST_NOTIFICATIONS: Used to display active background media
+  playback controls and download status notifications on Android 13+.
+- android.permission.USE_BIOMETRIC: Used only when the user enables biometric
+  or device-credential locking for Incognito tabs.
+- android.permission.CAMERA &amp; android.permission.RECORD_AUDIO: Never accessed by
+  the app itself; requested solely when a user explicitly grants a specific
+  domain permission via Site Settings.
+- Storage Access: Uses Android Storage Access Framework (OpenDocument /
+  CreateDocument) and MediaStore/DownloadManager; no broad external storage
+  permissions are required.
+
+7.2 Privacy Policy Summary
+- Zero Developer Data Collection: tsurose has no backend servers, no user
+  accounts, no crash-reporting telemetry, and no advertising SDKs.
+- 100% Local Processing: Bookmarks, encrypted history, userscripts, site rules,
+  and wallpapers remain strictly on-device. Android Auto Backup and Device
+  Transfer are disabled (allowBackup=&quot;false&quot;).
+- Network Connections: Initiated solely to websites visited by the user, the
+  user-selected search engine, on-demand translation when explicitly invoked,
+  and third-party filter list hosts when filter auto-updates are enabled.
+
+7.3 Legal Status &amp; Open Source Licenses
+- Application License: Closed-Source Proprietary Android Application.
+  Copyright (c) 2026 Tshusui. All rights reserved. Distributed AS-IS.
+- Open Source Libraries Used (Apache License 2.0):
+  * AndroidX Core, Activity, WebKit, Biometric, and Lifecycle libraries
+  * Jetpack Compose &amp; Material 3 (androidx.compose.*)
+  * Kotlin Standard Library &amp; Kotlinx Coroutines
+  * Material Design Vector Icon Paths
+- Third-Party External Filter Lists (Fetched Directly by User, Not Bundled as
+  Proprietary Code):
+  * OISD Small (OISD Terms)
+  * ABPVN (CC BY-SA 3.0 / GPL-3.0)
+  * HaGeZi Multi Normal (GPL-3.0)
+  * EasyList (GPL-3.0 / CC BY-SA 3.0)
+  * StevenBlack Hosts (MIT License)
+================================================================================</pre>
+    </article>
+  </main>
+</body>
+</html>
