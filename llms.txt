@@ -1,0 +1,16 @@
+# Tshusui — Mysivate Ecosystem
+
+> Independent Android software developer building closed-source, offline-first Hi-Res audio, media, and utility applications under the Mysivate ecosystem.
+
+- Official Website: https://tshusui.github.io/
+- GitHub: https://github.com/Tshusui
+- Instagram: https://www.instagram.com/tshusui_/
+
+## Flagship Applications
+
+- [tsusilent](https://github.com/Tshusui/tsusilent): Flagship Android Hi-Res Audio Player & Audiophile Lab powered by Clean-Room C++17 Mysivate Engine v5 (0% Media3, 0% FFmpeg). Available in Pure Offline (zero INTERNET permission) and Streaming editions.
+- [tsusilent Full Technical Log](https://tshusui.github.io/docs/tsusilent.html): Complete codec, engine, DSP, visualizer, and edition breakdown for v5.2.0.
+- [tsuspek](https://github.com/Tshusui/tsuspek): Android audio spectrum analyzer supporting DSD64–DSD512, WavPack, and DVD-Audio ISO (Mysivate Core v5).
+- [tsuvio](https://github.com/Tshusui/tsuvio): Offline-first Android video player (Mysivate Hybrid Core v5).
+- [MyBbook](https://github.com/Tshusui/MyBbook): Offline Android book and manga reader (Mysivate Elite v5).
+- [tsurose](https://github.com/Tshusui/tsurose): Minimalist, low-RAM Android browser with built-in ad blocking.
