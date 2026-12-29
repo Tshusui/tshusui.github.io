@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>tsusilent v5.2.0 — Technical Specification & Feature Log | Mysivate by Tshusui</title>
+  <meta name="description" content="Complete technical log for tsusilent v5.2.0 (Pure Offline & Streaming editions), Mysivate Engine v5 C++17, DVD-Audio, DSD512, USB DAC Exclusive, and 64-bit DSP." />
+  <link rel="canonical" href="https://tshusui.github.io/docs/tsusilent.html" />
+</head>
+<body>
+  <main>
+    <h1>tsusilent v5.2.0 — Complete Technical Specification</h1>
+    <p>Developer: Tshusui · Ecosystem: Mysivate by Tshusui · Home: <a href="https://tshusui.github.io/">tshusui.github.io</a> · Repo: <a href="https://github.com/Tshusui/tsusilent">github.com/Tshusui/tsusilent</a></p>
+    <pre>
+[================================================================================
+                    TSUSILENT v5.2.0 — COMPLETE FEATURE LOG
+        Hi-Res Audio Player & Portable Audiophile Lab for Android
+================================================================================
+
+Triết lý cốt lõi:
+Cả 2 phiên bản (Pure Offline & Streaming) đều lấy nghe nhạc Hi-Res cục bộ và
+phòng lab đo kiểm audiophile làm trọng tâm tuyệt đối, chạy chung 100% lõi
+Mysivate Engine v5 (C++17 / ARMv8 NEON). Ở bản Streaming, mảng nghe/tải nhạc
+trực tuyến và Live Radio chỉ là tiện ích phụ trợ đi qua cùng đường ống DSP
+64-bit và USB DAC của lõi.
+
+================================================================================
+PHẦN 1: PHÂN BIỆT 2 PHIÊN BẢN (PURE OFFLINE vs. STREAMING)
+================================================================================
+
+1.1. BẢN PURE OFFLINE (v5.2.0-offline)
+--------------------------------------------------------------------------------
+- Quyền mạng: 0% (gỡ hoàn toàn INTERNET, ACCESS_NETWORK_STATE, deep link /live/).
+- Gói thư viện: Không chứa yt-dlp, không chứa libpython.zip.so, không có mã
+  nguồn streaming/radio/relay-worker -> dung lượng APK nhẹ và sạch tuyệt đối.
+- Bố cục 5 tab đáy:
+    [ Albums & Playlists ] · [ Tracks ] · [ Wrapped (Trung tâm) ] · [ PEQ ] · [ Settings ]
+- Ngôn ngữ: Hỗ trợ chuyển đổi sống 3 chế độ trong Settings -> Appearance:
+    Mặc định (EN/VI) | English | Tiếng Việt.
+- Toàn bộ tính năng lõi: Đầy đủ 100% Mysivate Engine v5, DVD-Audio, DSD512,
+  USB DAC Exclusive, DSP 64-bit, DR14, ABX Arena, Visualizers, Sonic Canvas,
+  Liquid Glass Pro 120fps, 11 Widgets, 2 Quick Tiles, Wrapped & .tsubak Backup.
+
+1.2. BẢN STREAMING (v5.2.0-streaming)
+--------------------------------------------------------------------------------
+- Quyền mạng: INTERNET & ACCESS_NETWORK_STATE (chỉ dùng khi người dùng chủ động
+  tìm kiếm, phát, tải nhạc, tham gia Live Radio hoặc cập nhật yt-dlp).
+- Bố cục 5 tab đáy:
+    [ Albums & Playlists ] · [ Tracks ] · [ Streaming ] · [ PEQ ] · [ Settings ]
+- Ngôn ngữ: Hỗ trợ chuyển đổi sống 3 chế độ trong Settings -> Appearance:
+    Mặc định (EN/VI) | English | Tiếng Việt (đã phủ dịch cả Streaming & Live Radio).
+- Toàn bộ tính năng lõi: Giống hệt 100% bản Pure Offline.
+- Tiện ích phụ trợ chỉ có trên bản Streaming:
+  + YouTube Streaming & Download:
+    * Client Kotlin thuần YouTube InnerTube + trích xuất WebView V8.
+    * Cơ chế dự phòng yt-dlp tích hợp sẵn (có nút cập nhật yt-dlp ngay trong app).
+    * Tìm kiếm, xem lịch sử tìm kiếm/nghe, duyệt kênh (Channel), phát luồng âm
+      thanh đi thẳng qua DSP 64-bit/PEQ/Drasula/Visualizers/USB DAC.
+    * Tải nhạc trực tiếp về thư mục SAF do người dùng chọn trên bộ nhớ máy.
+  + SoundCloud Streaming & Download:
+    * Client SoundCloud API v2 tích hợp, hỗ trợ tìm kiếm, phát và lưu về máy.
+  + One-Link Live Radio (Mở đài nghe chung 1 đường link):
+    * Hạ tầng đồng bộ thời gian thực qua ntfy.sh / Cloudflare Worker (relay-worker).
+    * Liên kết sâu (deep link) mở phòng nhanh: tsusuicide://live/<slug>, tương
+      thích chéo giữa Android và Web PWA.
+    * Khớp bài thông minh 3 tầng (RadioTrackMatcher): ưu tiên phát file Lossless
+      cục bộ có sẵn trên máy người nghe trước, không có mới fallback sang stream.
+    * Đồng bộ đồng hồ máy chủ HTTP + nút tinh chỉnh độ lệch thủ công ±0.5s.
+    * Pass the Aux (hàng chờ chung), Moment Notes (ghi chú gắn mốc thời gian bài
+      hát) và chia sẻ trực tiếp cấu hình 10-Band PEQ trong phòng.
+
+================================================================================
+PHẦN 2: LÕI ÂM THANH C++17 (MYSIVATE ENGINE v5 — DÙNG CHUNG CẢ 2 BẢN)
+================================================================================
+
+- Kiến trúc Clean-Room C++17 / ARMv8 NEON:
+  + 0% Media3, 0% ExoPlayer, 0% FFmpeg, 0% Guava.
+  + Đã kiểm chứng qua 78/78 bài kiểm thử đơn vị C++17 (test_mysivate_core.cpp).
+- Đường ống 3 luồng không khóa (MysivateTransportEngine):
+  + Producer Thread: Giải mã từng khối 256 frame vào vòng đệm RawPcmChunk không
+    khóa, hỗ trợ cắt điểm chính xác theo sample cho .CUE, nạp trước chuyển bài
+    không khoảng nghỉ (Gapless 0 ms), và cơ chế dừng an toàn khi gặp file lỗi
+    (không tự động nhảy bài vô hạn).
+  + DSP & Resampler Thread: Xử lý toàn bộ tín hiệu ở độ chính xác 64-bit IEEE
+    double (FP64); tự động lấy mẫu lại phân số Catmull-Rom chống răng cưa chỉ
+    khi phần cứng bắt buộc đổi tần số.
+  + Output Thread: Đẩy dữ liệu qua vòng đệm 262,144 float (~371 ms ở 352.8 kHz)
+    ra UsbDevFsBackend hoặc AAudioBackend (LOW_LATENCY, xả đệm < 1 ms khi tua,
+    tự phục hồi đầu ra khi rút/cắm tai nghe).
+- Native DVD-Audio Engine (DvdaDecoder + MlpDecoder + DvdaIsoFs + DvdaIfoParser):
+  + Đọc trực tiếp ảnh đĩa .ISO 4.7–8.5 GB (UDF 1.02 / ISO-9660) qua PagedFdReader
+    dùng bộ nhớ đệm trượt LRU 2 MB không dùng mmap() -> mở đĩa tức thì, tốn rất
+    ít RAM.
+  + Phân tích bảng AMG_TT_SRPT, ATS_01_0.IFO đa PGC, dự phòng AUDIO_PP.IFO (SAMG).
+  + Giải mã bit-exact Meridian Lossless Packing (.MLP) 1 và 2 substream cho 5.1
+    (24-bit/96 kHz) và 2.0 (24-bit/192 kHz) với dự đoán FIR/IIR động, rematrix
+    kênh, kiểm tra CRC-8 & lossless_check_data.
+  + Hỗ trợ .AOB LPCM không nén (16/20/24-bit).
+  + Chặn tự động đĩa thương mại mã hóa CPPM (mã lỗi -10) trước khi xuất âm.
+- DSD64–DSD512 Engine (DsdDecoder):
+  + 16 handle động độc lập hỗ trợ DSD64 đến DSD512 (2.82 – 22.58 MHz).
+  + Hỗ trợ Native 1-bit DSD (UAC2 RAW_DATA), DoP 1.1 và giải mã DSD sang PCM
+    bằng bộ lọc FIR 64-bit double đa tầng (Byte-LUT đối xứng 128-tap loại bỏ
+    aliasing > 121 dB + Half-Band brickwall 31-tap & 111-tap), chọn tần số đầu
+    ra 44.1 / 88.2 / 176.4 / 352.8 kHz.
+- WavPack (.WV) v4/v5 Lazy Streaming:
+  + Giải mã 8–32-bit số nguyên (ID_WVX_BITSTREAM 0x0C + wvxCRC) và 32-bit float
+    lên tới 384 kHz (ID_SAMPLE_RATE 0x27), đọc file nguyên album 800+ MB và tua
+    trong < 1 ms.
+- Album RAM Lock (AlbumRamCache):
+  + Khóa toàn bộ tệp âm thanh gốc của một album vào RAM native C++17 (ngân sách
+    tùy chọn 128 MB – 1024 MB) để đạt 0 Flash I/O trong suốt quá trình phát.
+
+================================================================================
+PHẦN 3: DANH SÁCH ĐỊNH DẠNG & CODEC HỖ TRỢ (21+ ĐỊNH DẠNG)
+================================================================================
+
+- DVD-Audio Native:
+  + .ISO (UDF 1.02 / ISO-9660), .AOB (LPCM 16/20/24-bit & MLP), .MLP
+- DSD Hi-Res:
+  + .DSF, .DFF (DSD64, DSD128, DSD256, DSD512)
+- Lossless PCM:
+  + FLAC (.flac), Ogg FLAC (.oga / .ogg)
+  + WavPack (.wv, .wvc, wvx — 8–32-bit Int & 32-bit Float tới 384 kHz)
+  + Apple Lossless ALAC (.alac, .m4a)
+  + Monkey's Audio (.ape)
+  + True Audio (.tta)
+  + Shorten (.shn)
+  + WAV (.wav — PCM, IEEE Float, ADPCM), RF64 (.rf64)
+  + AIFF / AIFC (.aiff, .aif, .aifc)
+  + Apple Core Audio Format (.caf)
+  + Sun/NeXT Audio (.au)
+  + Quite OK Audio (.qoa)
+- Container & Lossy:
+  + Matroska (.mka, .webm — bộ tách EBML tự viết)
+  + MP3 (.mp3), AAC (.aac, .m4a), Ogg Vorbis (.ogg), Ogg Opus (.opus)
+    (giải mã qua thư viện hệ thống Android libmediandk)
+- Cue Sheet, Metadata & Lyrics:
+  + .cue ngoài (UTF-8 / UTF-16 / ANSI, hỗ trợ FLAGS PRE, REM HDCD)
+  + CUESHEET nhúng trực tiếp trong FLAC
+  + Lyrics: tệp .lrc ngoài và thẻ nhúng LYRICS / USLT / ©lyr
+  + Thẻ siêu dữ liệu: ID3v1, ID3v2, VorbisComment, APEv2
+- Tệp hiệu chỉnh DSP:
+  + .txt (AutoEQ / Equalizer APO cho 10-Band PEQ)
+  + .wav, RF64, .irs (Mono, Stereo, 4-kênh True-Stereo BRIR cho FIR Convolver)
+
+================================================================================
+PHẦN 4: USB DAC EXCLUSIVE (LINUX usbdevfs) & AN TOÀN THÍNH GIÁC
+================================================================================
+
+- Trình điều khiển trực tiếp UsbDevFsBackend (UAC 1.0 & UAC 2.0):
+  + Gỡ sạch driver nhân snd-usb-audio của Android để chiếm quyền độc quyền DAC.
+  + Tách biệt Playback Feature Unit khỏi Capture/Mic Unit, đưa giao diện về
+    Alt 0 (Zero-Bandwidth) để xả sạch bộ đệm PLL/FIFO của DAC.
+  + Cấu hình UAC2 Clock Selector, truy vấn dải tần phần cứng qua GET_RANGE (0x02),
+    xác thực SET_CUR + đọc lại GET_CUR + kiểm tra CS_CLOCK_VALID (0x0200).
+  + Hỗ trợ Native 1-bit DSD qua UAC2 RAW_DATA (byte im lặng 0x69, tự động bypass
+    toàn bộ DSP).
+  + Khóa phần cứng trong Settings đối với các tần số lấy mẫu mà DAC không hỗ trợ.
+- Đo đạc phần cứng USB thời gian thực (USB Hardware Telemetry):
+  + Hiển thị tần số hồi tiếp Async Feedback của DAC (Hz & độ trôi ppm), độ sâu
+    bit/subslot trên dây USB, địa chỉ EP OUT / FB IN và bộ đếm gói Isochronous
+    URB / underrun.
+- Bảo vệ thính giác 2 tầng (SafetyAutoKill):
+  + Giám sát tín hiệu ở cả 2 điểm: trước bước giảm âm lượng số trong DspPipeline64
+    và ngay trước khi đóng gói ra dây USB trong UsbDevFsBackend.
+  + Tự động ngắt tiếng và dừng phát trong < 150 ms nếu phát hiện DC offset nguy
+    hiểm (>= 0.65) hoặc nhiễu trắng toàn thang đo bất thường.
+
+================================================================================
+PHẦN 5: BỘ XỬ LÝ DSP 64-BIT DOUBLE (FP64 — DspPipeline64)
+================================================================================
+
+1. Phục hồi tiền kỳ (Front-End Restoration):
+   - Giải mã HDCD thời gian thực (16-bit -> 20-bit) có xác thực gói kép Type A/B
+     (Peak Extension +6 dB & Low-Level Gain).
+   - Tự động khử nhấn âm Auto De-Emphasis (chuẩn IEC 60908 — 50µs / 15µs) kích
+     hoạt từ cờ FLAGS PRE trong .CUE hoặc thẻ FLAC/ID3.
+2. tsu-limiter (Bộ nâng khoảng động thông minh & Brickwall True-Peak):
+   - Tự động bù âm lượng (tối đa +12 dB) cho các bản thu cổ điển/dynamic cao
+     nhưng giữ nguyên 0 dB (trong suốt hoàn toàn) với bản thu loudness cao.
+   - Chặn đỉnh thật (True-Peak Brickwall) tại ngưỡng -0.3 dBFS chống méo vỡ.
+3. UPOLS Partitioned FFT FIR Convolver (ARM NEON):
+   - Tích chập phân đoạn không cấp phát bộ nhớ (B = 512, FFT = 1024, tối đa
+     65,536 taps/kênh).
+   - Hỗ trợ xung đáp ứng Mono, Stereo và 4-kênh True-Stereo BRIR (.wav, RF64,
+     .irs từ AutoEq, JamesDSP, Viper4Android, HeSuVi / Impulcifer).
+   - Tự động lấy mẫu lại xung bằng bộ lọc Kaiser-Sinc 64-tap (44.1 – 384 kHz),
+     FFT Auto-Headroom và thanh trộn Wet/Dry đồng pha.
+4. 10-Band Parametric EQ (64-bit Direct Form II Transposed):
+   - Hỗ trợ đủ các loại lọc: Low-Shelf, Peak, High-Shelf, Low-Pass, High-Pass.
+   - Lưới điều khiển 5x2 gọn gàng, đồ thị đáp ứng tần số (Frequency Response
+     Graph) tương tác trực tiếp, Preamp chống vỡ (-24.0 đến 0.0 dB), lưu/quản lý
+     nhiều profile, nhập & xuất tệp .txt chuẩn AutoEQ / Equalizer APO.
+5. Downmix đa kênh 5.1 FP64 (4 chế độ):
+   - BS.775 Strict (mặc định, -7.66 dB headroom, 0 clipping, giữ nguyên DR14).
+   - BS.775 + LFE (cộng kênh siêu trầm .1 ở -6 dB qua lọc Linkwitz-Riley bậc 4
+     tại 120 Hz).
+   - Disc SMART (dùng ma trận hệ số ATS_DMX_COEFF nhúng sẵn trong .IFO của đĩa).
+   - 6ch -> Drasula 5.1 (đẩy thẳng 6 kênh rời [L, R, C, LFE, Ls, Rs] vào tái tạo
+     không gian binaural).
+6. Drasula Spatial Engine & Hardware Output Guard:
+   - 4 chế độ không gian FP64: 3D Studio, Drasula 3D, Drasula 5.1, Drasula 8D.
+   - Tinh chỉnh sống: Intensity, Room Size, Bass Lock (< 120 Hz), 8D Orbit Speed.
+   - Hardware Output Guard: Tự động khóa Bit-Perfect Bypass trên loa đơn mono
+     của điện thoại và mở khóa khi cắm tai nghe hoặc USB DAC.
+7. Headphone Auto Volume (Xử lý thuần RAM, bảo mật tuyệt đối):
+   - Phát hiện giọng nói xung quanh trong dải tần thoại 300 – 3400 Hz khi đeo
+     tai nghe để tự hạ âm lượng; xử lý tức thời trong RAM, 0 ghi âm, 0 lưu đĩa.
+
+================================================================================
+PHẦN 6: PHÒNG LAB ĐO KIỂM & PHÂN TÍCH ÂM HỌC
+================================================================================
+
+1. ARMv8 NEON TT DR14 Dynamic Range Meter (tsu-NEON):
+   - Tính toán chuẩn Pleasurize Music / AES17 (khối 3.0 giây) kết hợp đo đỉnh
+     thật nội suy 4x (4x Oversampled Inter-Sample True Peak — dBTP).
+   - Đo từng bài, cả album, bài cắt .CUE và từng track trong đĩa DVD-Audio .ISO.
+   - Xuất báo cáo chuẩn foobar2000 DR Log.
+   - Phím tắt đo nhanh: Nhấn giữ nút Play 0.7 giây ngay trên màn hình Now Playing.
+2. ABX Mastering Arena & Audio X-Ray (Phase Null Test: A - B):
+   - Tự động chuẩn hóa tên bài (loại bỏ tiền tố đĩa A1/01- và hậu tố remaster)
+     để gom nhóm "Cùng bài, khác bản Master".
+   - Phát song song 2 deck C++17 mmap không phân biệt định dạng/tần số lấy mẫu
+     (so sánh chéo .ISO, .WV, .DSF, .FLAC, .CUE).
+   - Tự động căn chỉnh thời gian dưới mức sample (< 0.05 ms) bằng tương quan chéo
+     FFT 2 neo + nội suy Parabol; tự phát hiện đảo pha 180° và bù trôi tốc độ
+     băng analog; cân bằng âm lượng chuẩn ITU-R BS.1770-4 / EBU R128.
+   - Audio X-Ray (A - B): Đo độ triệt tiêu Null Depth (dB) theo thời gian thực,
+     khuếch đại tín hiệu sai khác (0 / +6 / +12 / +18 dB), dịch vi chỉnh độ trễ
+     (±0.1 / ±0.5 ms), so sánh song song DR14 & True Peak.
+   - Kiểm thử mù Blind ABX 10 hoặc 16 lượt kèm tính xác suất nhị thức p-value.
+3. Real-Time Audio Visualizers (RealtimeAudioAnalyzer C++17 — 0% ảnh hưởng Bit-Perfect):
+   - Dual VU Meter: Chuẩn động học IEC 60268-17 (300 ms), 3 giao diện (Classic
+     Amber, Dynamic Theme, Digital LED), chỉnh mốc tham chiếu (-24 đến -6 dB),
+     chế độ toàn màn hình Hi-Fi Desk bảo vệ màn hình OLED.
+   - 48-Band Nyquist Spectrum Analyzer: Thang logarit thật lên tới 192 kHz siêu âm.
+   - Dual L/R foobar2000 Spectrogram: 5 bảng màu dựng sẵn (Classic foobar2000,
+     Thermal, Emerald Cyan, Monochrome, Dynamic Theme) + bộ chọn 5 điểm màu tùy biến.
+4. Audio Signal Path Monitor:
+   - Hiển thị trực quan toàn bộ đường đi tín hiệu từ định dạng gốc, bit-depth,
+     tần số lấy mẫu, các tầng DSP đang bật tới trạng thái đầu ra AAudio / USB DAC.
+
+================================================================================
+PHẦN 7: THIÊN HÀ ÂM THANH & ĐỀ XUẤT 3 LỚP 100% OFFLINE (SonicFingerprinter)
+================================================================================
+
+- Lập chỉ mục âm học cục bộ bằng C++17 (0 Cloud, 0 API ngoài):
+  + Lấy mẫu 3 đoạn 4 giây (tại 25% / 50% / 75% bài hát) trực tiếp qua AudioSession
+    (chạy được trên FLAC, WavPack, DSD, .CUE, DVD-A .ISO), hạ về 22.05 kHz mono.
+  + Trích xuất vector đặc trưng 32 chiều (Energy RMS, Dynamic Range, Onset
+    Density, BPM, Spectral Centroid, Spectral Rolloff, 13 MFCCs, 12 Chroma) lưu
+    vào Room DB v7.
+- Sonic Canvas (Bản đồ sao âm nhạc tương tác):
+  + Vẽ toàn bộ thư viện nhạc thành thiên hà sao theo Năng lượng & Độ sáng âm sắc.
+  + Lasso Selection: Khoanh vùng tự do quanh cụm sao bất kỳ để phát ngay hoặc
+    lưu thành Playlist mới.
+  + Sonic Path: Vẽ một đường cong nối các vùng sao để tạo hàng chờ chuyển tâm
+    trạng mượt mà (ví dụ từ êm dịu sang bùng nổ).
+  + Album Mood Arc: Hiển thị quỹ đạo cảm xúc của từng album trên bản đồ sao.
+- Đề xuất 3 lớp thuần Offline (SonicRecommendationEngine):
+  + Track Radio (đài phát theo bài đang nghe).
+  + Forgotten Gems (gợi ý bài hay bị lãng quên dựa trên lịch sử nghe, số lần
+    bỏ qua và khung giờ nghe nhạc).
+  + Local Mood Mixes & Smart Auto-Queue (tự nối bài hợp gu khi hết hàng chờ).
+
+================================================================================
+PHẦN 8: GIAO DIỆN LIQUID GLASS PRO (120FPS), ANDROID 17 & HỆ SINH THÁI
+================================================================================
+
+1. Liquid Glass Pro (Quang học vật lý 120fps):
+   - Khúc xạ & tán sắc AGSL 3-tap cục bộ (Android 13–17 / API 33+):
+     + NavHost ghi nền 1 lần/khung hình qua Compose GraphicsLayer (không chạy
+       shader toàn màn hình, giảm > 90% tải GPU).
+     + Riêng lát cắt MiniPlayerBar (~64dp) và Thanh Tab nổi (58dp) chạy chuỗi
+       Hardware Blur (9px) + AGSL 3-tap Edge Refraction + RGB Chromatic
+       Dispersion + Vibrancy (+18%).
+     + MiniPlayerBar nối lực vuốt ngang đổi bài vào độ dịch sáng/tán sắc.
+     + Thanh Tab nổi có thấu kính lồi di động bám sát giọt kính trượt qua 5 tab
+       kèm phản hồi rung nhẹ.
+   - Quang học NowPlayingScreen:
+     + AmbientLivingBackdrop: Ảnh nền 48x48 tăng Vibrancy + làm mờ sẵn 1 lần/bài,
+       xoay/trôi 2 lớp ngược pha theo hình vuông đường chéo màn hình (0 lộ góc).
+     + LiquidGlassSlider (SeekBar & Volume): Vẽ thuần Color ổn định, nở thành
+       giọt thấu kính trong suốt khi chạm, phóng đại rãnh trượt 1.62x, giãn theo
+       vận tốc kéo và hiện viền tán sắc Cyan/Pink.
+     + TouchReactiveGlassButton: Quầng sáng tán xạ bắn từ đúng điểm ngón tay
+       chạm kèm nén lò xo (0 recomposition).
+     + Viền Fresnel 360° liền mạch trên toàn bộ thẻ và nút tròn (Dark & Light).
+   - Công tắc bật/tắt sống: Chuyển tức thì giữa Liquid Glass Pro và Material You 3
+     thuần trong Settings mà không cần khởi động lại app.
+2. Tinh chỉnh màu sắc Android 17 & Trải nghiệm hiển thị:
+   - 4 mức cường độ màu Material You (Natural / Soft / Bright / Bold) + thanh
+     xoay Hue Shift liên tục (-180° đến +180°), đồng bộ cả giao diện lẫn ảnh
+     thẻ Wrapped xuất ra.
+   - Edge-to-Edge Immersive UI (ẩn thanh trạng thái gây xao nhãng).
+   - Landscape Split Lyrics: Xoay ngang màn hình tự tách 2 khung với bảng lời
+     bài hát chạy đồng bộ bên phải kiểu Spotify Windows (chạm từng dòng để tua).
+   - Chuyển đổi ngôn ngữ sống 3 chế độ: Mặc định (EN/VI) | English | Tiếng Việt.
+   - Tối ưu tần số quét màn hình cao (DisplayRefreshRateOptimizer — 120Hz).
+3. Quản lý thư viện & Tiện ích:
+   - Quét toàn bộ thư viện (Full Scan) & Quét theo thư mục SAF (Folder Scan),
+     xóa tệp trực tiếp từ bộ nhớ (StorageFileDeleter).
+   - Quản lý Album, Playlist, Hàng chờ phát (Playing Queue), Tìm kiếm nhanh.
+   - Lock Screen Player tích hợp lời bài hát đồng bộ (tối ưu cho One UI 8+).
+   - Sleep Timer hẹn giờ tắt nhạc với hiệu ứng nhỏ dần êm ái (fade-out).
+   - Weekly Top 20 & All-Time Wrapped: Thống kê nghe nhạc tuần/tổng, thông báo
+     tổng kết tuần và xuất ảnh PNG thẻ Wrapped (Top Bài hát / Album / Nghệ sĩ).
+   - SaveYourself Backup (.tsubak): Sao lưu và khôi phục ngoại tuyến toàn bộ
+     cài đặt, PEQ, Playlist và dữ liệu thống kê.
+4. 11 Widget Màn hình chính & 2 Quick Settings Tiles:
+   - 11 Home Screen Widgets phản hồi tức thì:
+     1. Cover Card (2x2)
+     2. Cover Overlay (2x2)
+     3. Glass Cover Card (2x2)
+     4. Compact Pill Bar (4x1)
+     5. Live Lyrics Bar (4x1)
+     6. Lyrics Deck (4x2)
+     7. Full Deck (4x2)
+     8. Wave Seek Deck (4x2 — sóng vector 30 FPS + 16 vùng chạm tua trực tiếp)
+     9. Mini DAP (kèm danh sách Queue cuộn được ngay trên widget)
+     10. Vinyl Reel (4x2)
+     11. Vinyl Reel (2x2)
+   - 2 Android Quick Settings Tiles (Thanh kéo nhanh hệ thống):
+     1. Play / Pause
+     2. DAC - Exclusive
+================================================================================]
+    </pre>
+  </main>
+</body>
+</html>
