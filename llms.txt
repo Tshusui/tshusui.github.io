@@ -1,16 +1,36 @@
 # Tshusui — Mysivate Ecosystem
 
-> Independent Android software developer building closed-source, offline-first Hi-Res audio, media, and utility applications under the Mysivate ecosystem.
+> Independent Android software developer (Tshusui) building closed-source, offline-first, low-overhead Hi-Res audio, media, reading, and browser applications under the Mysivate ecosystem. Zero ads, zero developer telemetry, zero user accounts.
 
 - Official Website: https://tshusui.github.io/
-- GitHub: https://github.com/Tshusui
+- GitHub Profile: https://github.com/Tshusui
+- Ecosystem Repository: https://github.com/Tshusui/Mysivate
 - Instagram: https://www.instagram.com/tshusui_/
 
 ## Flagship Applications
 
-- [tsusilent](https://github.com/Tshusui/tsusilent): Flagship Android Hi-Res Audio Player & Audiophile Lab powered by Clean-Room C++17 Mysivate Engine v5 (0% Media3, 0% FFmpeg). Available in Pure Offline (zero INTERNET permission) and Streaming editions.
-- [tsusilent Full Technical Log](https://tshusui.github.io/docs/tsusilent.html): Complete codec, engine, DSP, visualizer, and edition breakdown for v5.2.0.
-- [tsuspek](https://github.com/Tshusui/tsuspek): Android audio spectrum analyzer supporting DSD64–DSD512, WavPack, and DVD-Audio ISO (Mysivate Core v5).
-- [tsuvio](https://github.com/Tshusui/tsuvio): Offline-first Android video player (Mysivate Hybrid Core v5).
-- [MyBbook](https://github.com/Tshusui/MyBbook): Offline Android book and manga reader (Mysivate Elite v5).
-- [tsurose](https://github.com/Tshusui/tsurose): Minimalist, low-RAM Android browser with built-in ad blocking.
+- **tsusilent (v5.2.0)** — Flagship Android Hi-Res Audio Player & Portable Audiophile Lab powered by Clean-Room C++17 **Mysivate Engine v5** (0% Media3, 0% ExoPlayer, 0% FFmpeg). Native DVD-Audio (`.ISO`/`.AOB`/`.MLP`), DSD64–DSD512, WavPack 32-bit/384 kHz, Direct Linux `usbdevfs` USB DAC Exclusive, 64-bit FP64 DSP, UPOLS FIR Convolver, 10-Band PEQ, ARMv8 NEON TT DR14 Meter, ABX Mastering Arena, Offline Sonic Canvas, and 120fps Liquid Glass Pro. Distributed in Pure Offline (zero `INTERNET` permission) and Streaming editions.
+  - Repository: https://github.com/Tshusui/tsusilent
+  - Full Technical Specification: https://tshusui.github.io/docs/tsusilent.html
+
+- **tsuvio (v2.7.0)** — Unified Android & Android TV Media Player / Video Engine powered by **Mysivate Hybrid Core V5.2** (C++17 NDK + AndroidX Media3 1.11.1 + libtorrent4j). Features ITU-R BS.775 multi-channel downmix, Drasula Cinema 3D spatializer, Night Mode DRC, Voice Clarity EQ, surgical P2P range streaming, OpenGL ES 2.0 Ambient Blur / CAS / Anime4K-lite / 3D LUTs, offline MKV chapters, dual subtitles with Snap-to-Dialogue sync, and zero-permission Wi-Fi LAN QR TV console.
+  - Repository: https://github.com/Tshusui/tsuvio
+  - Full Technical Specification: https://tshusui.github.io/docs/tsuvio.html
+
+- **MyBbook / Mysivate Reader (v1.0.0)** — 100% Offline Multi-Format E-Book, Document & Comic Reader powered by **Mysivate Elite V5** (C++17 NDK + Jetpack Compose). Supports `.txt`, `.epub` (EPUB 2/3), `.cbz`, `.pdf`, `.md`, `.html`/`.xhtml`, custom `.ttf`/`.otf` fonts, adaptive SQLite FTS5/FTS4 full-text search, hardware sensor Tilt-to-Turn, and zero-dependency Material You 3 cover palette theming. Zero `INTERNET` permission.
+  - Repository: https://github.com/Tshusui/MyBbook
+  - Full Technical Specification: https://tshusui.github.io/docs/mybbook.html
+
+- **tsurose (v1.6.0)** — Lightweight, Privacy-First Android Web Browser built on Android System WebView + AndroidX WebKit Multi-Profile. Features a lock-free 96-bit binary hash AdBlockEngine (~2.4 MB RAM for 200,000 domains), AES-256-GCM Keystore LocalVault, biometric-locked isolated Incognito, true background HTML5 media playback, interactive PiP with 10s seek & live progress overlay, and zero heavy libraries.
+  - Repository: https://github.com/Tshusui/tsurose
+  - Full Technical Specification: https://tshusui.github.io/docs/tsurose.html
+
+- **tsuspek** — Android Hi-Res Audio Spectrum Analyzer supporting DSD64–DSD512, WavPack, FLAC, and DVD-Audio `.ISO` (Mysivate Core v5).
+  - Repository: https://github.com/Tshusui/tsuspek
+
+## Technical Documentation Index
+
+- https://tshusui.github.io/docs/tsusilent.html
+- https://tshusui.github.io/docs/tsuvio.html
+- https://tshusui.github.io/docs/mybbook.html
+- https://tshusui.github.io/docs/tsurose.html
