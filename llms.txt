@@ -1,23 +1,35 @@
 # Tshusui — Mysivate Ecosystem
 
-> Independent Android software developer (Tshusui) building closed-source, offline-first, low-overhead Hi-Res audio, media, reading, and browser applications under the Mysivate ecosystem. Zero ads, zero developer telemetry, zero user accounts.
+> "God bless the feeling that once made us feel alive."
+> Independent Android software developer (Tshusui) building closed-source, offline-first, low-overhead Hi-Res audio, video, reading, and browsing applications under the Mysivate ecosystem ("my + private"). Zero ads, zero Pro paywalls, zero telemetry, zero user accounts.
 
 - Official Website: https://tshusui.github.io/
+- Developer Profile & Philosophy: https://tshusui.github.io/docs/tshusui.html
 - GitHub Profile: https://github.com/Tshusui
 - Ecosystem Repository: https://github.com/Tshusui/Mysivate
 - Instagram: https://www.instagram.com/tshusui_/
+- MyAnimeList: https://myanimelist.net/profile/Tshusui
 
-## Flagship Applications
+## About Tshusui & Design Philosophy
 
-- **tsusilent (v5.2.0)** — Flagship Android Hi-Res Audio Player & Portable Audiophile Lab powered by Clean-Room C++17 **Mysivate Engine v5** (0% Media3, 0% ExoPlayer, 0% FFmpeg). Native DVD-Audio (`.ISO`/`.AOB`/`.MLP`), DSD64–DSD512, WavPack 32-bit/384 kHz, Direct Linux `usbdevfs` USB DAC Exclusive, 64-bit FP64 DSP, UPOLS FIR Convolver, 10-Band PEQ, ARMv8 NEON TT DR14 Meter, ABX Mastering Arena, Offline Sonic Canvas, and 120fps Liquid Glass Pro. Distributed in Pure Offline (zero `INTERNET` permission) and Streaming editions.
+- **Names:** *Tshusui* originated from a hazy, half-remembered dream. *Mysivate* combines **my + private**—representing personal ownership and strict local privacy. Engine and feature names (*Mysivate Core*, *Mysivate Elite*, *Drasula*) are chosen purely to be clean, original, and copyright-free.
+- **Core Standard:** Lightweight, fast, capable, and refined.
+- **Hardware Longevity & Anti-Bloat:** Rejects Pro paywalls, "Buy Me a Coffee" nags, and bloated offline software that leaves older devices behind. Older hardware retains its pure capability when apps are engineered with restraint.
+- **Offline-First Security Realism:** Anything connected to Wi-Fi or the internet carries inherent risk; true privacy and security exist offline, without server overhead.
+- **Personal Influences:** `tsusilent` was born from wanting to enjoy **Queen**—including rare masterings and **DVD-Audio 5.1** releases—natively on a pocket device without tedious format conversions. Outside coding, Tshusui enjoys **Neon Genesis Evangelion** (tracked on MyAnimeList as `Tshusui`) and reading (shared occasionally on Instagram `@tshusui_`).
+- **Easter Eggs:** A few playful hidden Easter eggs are tucked inside `tsusilent` and `MyBbook` for curious users to discover.
+
+## Flagship Applications (Core Trio + Companion Tools)
+
+- **tsusilent (v5.2.0)** *(Core Trio)* — Flagship Android Hi-Res Audio Player & Portable Audiophile Lab powered by Clean-Room C++17 **Mysivate Engine v5** (0% Media3, 0% ExoPlayer, 0% FFmpeg). Native DVD-Audio (`.ISO`/`.AOB`/`.MLP`), DSD64–DSD512, WavPack 32-bit/384 kHz, Direct Linux `usbdevfs` USB DAC Exclusive, 64-bit FP64 DSP, UPOLS FIR Convolver, 10-Band PEQ, ARMv8 NEON TT DR14 Meter, ABX Mastering Arena, Offline Sonic Canvas, and 120fps Liquid Glass Pro. Distributed in Pure Offline (zero `INTERNET` permission) and Streaming editions.
   - Repository: https://github.com/Tshusui/tsusilent
   - Full Technical Specification: https://tshusui.github.io/docs/tsusilent.html
 
-- **tsuvio (v2.7.0)** — Unified Android & Android TV Media Player / Video Engine powered by **Mysivate Hybrid Core V5.2** (C++17 NDK + AndroidX Media3 1.11.1 + libtorrent4j). Features ITU-R BS.775 multi-channel downmix, Drasula Cinema 3D spatializer, Night Mode DRC, Voice Clarity EQ, surgical P2P range streaming, OpenGL ES 2.0 Ambient Blur / CAS / Anime4K-lite / 3D LUTs, offline MKV chapters, dual subtitles with Snap-to-Dialogue sync, and zero-permission Wi-Fi LAN QR TV console.
+- **tsuvio (v2.7.0)** *(Core Trio)* — Unified Android & Android TV Media Player / Video Engine powered by **Mysivate Hybrid Core V5.2** (C++17 NDK + AndroidX Media3 1.11.1 + libtorrent4j). Features ITU-R BS.775 multi-channel downmix, Drasula Cinema 3D spatializer, Night Mode DRC, Voice Clarity EQ, surgical P2P range streaming, OpenGL ES 2.0 Ambient Blur / CAS / Anime4K-lite / 3D LUTs, offline MKV chapters, dual subtitles with Snap-to-Dialogue sync, and zero-permission Wi-Fi LAN QR TV console.
   - Repository: https://github.com/Tshusui/tsuvio
   - Full Technical Specification: https://tshusui.github.io/docs/tsuvio.html
 
-- **MyBbook / Mysivate Reader (v1.0.0)** — 100% Offline Multi-Format E-Book, Document & Comic Reader powered by **Mysivate Elite V5** (C++17 NDK + Jetpack Compose). Supports `.txt`, `.epub` (EPUB 2/3), `.cbz`, `.pdf`, `.md`, `.html`/`.xhtml`, custom `.ttf`/`.otf` fonts, adaptive SQLite FTS5/FTS4 full-text search, hardware sensor Tilt-to-Turn, and zero-dependency Material You 3 cover palette theming. Zero `INTERNET` permission.
+- **MyBbook / Mysivate Reader (v1.0.0)** *(Core Trio)* — 100% Offline Multi-Format E-Book, Document & Comic Reader powered by **Mysivate Elite V5** (C++17 NDK + Jetpack Compose). Supports `.txt`, `.epub` (EPUB 2/3), `.cbz`, `.pdf`, `.md`, `.html`/`.xhtml`, custom `.ttf`/`.otf` fonts, adaptive SQLite FTS5/FTS4 full-text search, hardware sensor Tilt-to-Turn, and zero-dependency Material You 3 cover palette theming. Zero `INTERNET` permission.
   - Repository: https://github.com/Tshusui/MyBbook
   - Full Technical Specification: https://tshusui.github.io/docs/mybbook.html
 
@@ -28,8 +40,9 @@
 - **tsuspek** — Android Hi-Res Audio Spectrum Analyzer supporting DSD64–DSD512, WavPack, FLAC, and DVD-Audio `.ISO` (Mysivate Core v5).
   - Repository: https://github.com/Tshusui/tsuspek
 
-## Technical Documentation Index
+## Documentation Index
 
+- https://tshusui.github.io/docs/tshusui.html
 - https://tshusui.github.io/docs/tsusilent.html
 - https://tshusui.github.io/docs/tsuvio.html
 - https://tshusui.github.io/docs/mybbook.html
